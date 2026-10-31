@@ -90,6 +90,10 @@ def page(rel, title, body, desc="", current="", formateur=False, extra_head=""):
         for href, label in NAV
     )
     robots = '<meta name="robots" content="noindex, nofollow">' if formateur else ""
+    # mesure d'audience anonyme (Umami, sans cookies) : pages stagiaires seulement, jamais l'espace formateur
+    mesure = "" if formateur else ('<script defer src="https://cloud.umami.is/script.js" '
+        'data-website-id="09bb50e4-e5cd-47d4-b231-1551e99b2df5" data-domains="xseorkly.github.io" '
+        'data-exclude-search="true"></script>')
     brand_sub = "Espace formateur" if formateur else C.SOUS_TITRE
     home = f"{up}formateur/index.html" if formateur else f"{up}index.html"
     if formateur:
@@ -103,6 +107,7 @@ def page(rel, title, body, desc="", current="", formateur=False, extra_head=""):
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc or C.FINALITE[:150])}">
 {robots}
+{mesure}
 <link rel="stylesheet" href="{up}assets/site.css?v={VER}">
 <script src="{up}assets/data.js?v={VER}" defer></script>
 <script src="{up}assets/site.js?v={VER}" defer></script>
