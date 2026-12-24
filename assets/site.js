@@ -1,5 +1,6 @@
 /* Entrer dans le métier de CPE — comportements du site.
-   Toutes les données restent dans le navigateur (localStorage, préfixe cpe3:). */
+   Les notes sont enregistrées dans le navigateur (localStorage, préfixe cpe3:).
+   Seul le travail d'équipe est envoyé au formateur : voir equipe.js. */
 (function () {
   "use strict";
   var P = "cpe3:";
@@ -61,7 +62,7 @@
       b.addEventListener("click", function () { set(pk, b.dataset.next); $$("[data-recall]").forEach(function (r) { var v = get("note:" + r.dataset.recall); if (v) r.textContent = v; }); apply(true); });
     });
     var reset = $("[data-reset]"); if (reset) reset.addEventListener("click", function () {
-      confirmTwice(reset, "Confirmer : revenir au temps 1 (notes conservées)", function () {
+      confirmTwice(reset, "Confirmer : revenir à l'étape 1 (notes conservées)", function () {
         del(pk); del("seq:a" + n); history.replaceState(null, "", location.pathname); location.reload();
       });
     });
@@ -74,6 +75,8 @@
         btn.hidden = c >= evs.length; done.hidden = c < evs.length;
       };
       btn.addEventListener("click", function () { set(sk, String((parseInt(get(sk) || "0", 10) || 0) + 1)); show(); });
+      // Le formateur peut révéler lui-même les événements depuis l'administration
+      document.addEventListener("cpe:seq", function (e) { if (e.detail === null) { btn.disabled = false; btn.textContent = "Révéler l'événement suivant"; return; } set(sk, String(e.detail)); show(); btn.disabled = true; btn.textContent = "Le formateur enverra l'événement suivant"; });
       show();
     });
     apply(false);
@@ -289,7 +292,7 @@
   $$("[data-state-for]").forEach(function (el) {
     var k = el.dataset.stateFor, p = get("prog:a" + k);
     if (p === "fin") el.textContent = "✓ Terminé";
-    else if (p && p !== "1") el.textContent = "En cours · temps " + p;
+    else if (p && p !== "1") el.textContent = "En cours · étape " + p;
   });
 
   /* ---------- Positionnement ---------- */
@@ -316,7 +319,11 @@
     D.ateliers.forEach(function (a) {
       var items = [];
       a.temps.forEach(function (t, i) { var v = get("note:a" + a.n + ":t" + (i + 1)); if (v) items.push(["Étape " + (i + 1) + " · " + t, v]); });
-      allKeys().forEach(function (k) { if (k.indexOf("note:a" + a.n + ":cal:") === 0) items.push([(get("label:" + k.slice(5)) || k).replace("Atelier " + a.n + " · ", ""), get(k)]); });
+      (a.travaux || []).forEach(function (q) {
+        var pre = "Équipe · étape " + q.e + " · " + q.q;
+        if (!q.cols) { var t = get("note:" + q.k); if (t) items.push([pre, t]); return; }
+        q.cols.forEach(function (c, ci) { var l = q.rows.map(function (r, ri) { var x = get("note:" + q.k + ":" + (ri + 1) + ":" + (ci + 1)); return x ? r + " : " + x : ""; }).filter(Boolean); if (l.length) items.push([pre + " · " + c, l.join("\n")]); });
+      });
       allKeys().forEach(function (k) { if (k.indexOf("vote:a" + a.n + ":") === 0) items.push(["Vote · " + (get("label:" + k) || ""), get(k)]); });
       var b = get("note:a" + a.n + ":fin"); if (b) items.push(["Bilan personnel", b]);
       groups.push(["Atelier " + a.n + " · " + a.titre, items]);
@@ -362,6 +369,12 @@
         var o = { format: "cpe3", exporte: date, donnees: {} };
         allKeys().forEach(function (k) { o.donnees[k] = get(k); });
         download("carnet-cpe-" + date + ".json", JSON.stringify(o, null, 2), "application/json");
+        return;
+      }
+      if (b.dataset.export === "doc") {
+        var h = "<h1>Mon carnet de formation CPE</h1><p>Exporté le " + date + "</p>";
+        noteBlocks().forEach(function (g) { if (g[1].length) h += "<h2>" + esc(g[0]) + "</h2>" + g[1].map(function (it) { return "<h3>" + esc(it[0]) + "</h3><p>" + esc(it[1]).replace(/\n/g, "<br>") + "</p>"; }).join(""); });
+        download("carnet-cpe-" + date + ".doc", "\ufeff<html><head><meta charset='utf-8'><style>body{font-family:Calibri,Arial;font-size:11pt}h2{color:#b4532a}</style></head><body>" + h + "</body></html>", "application/msword");
         return;
       }
       var lines = ["# Mon carnet de formation CPE", "", "Exporté le " + date + ". Notes personnelles, fictives, sans donnée identifiante.", ""];

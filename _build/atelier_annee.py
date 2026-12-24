@@ -12,7 +12,7 @@ ATELIER_ANNEE = dict(
     accroche="Élections, AED, conseils, orientation, prévention : anticiper l'année plutôt que la subir.",
     problematique="Fin août, la proviseure me demande le calendrier annuel de la vie scolaire. Comment anticiper toute une année (élections, instances, recrutement et suivi des AED, conseils de classe, orientation, prévention) avec un agenda hérité plein d'erreurs et un calendrier local qui n'est pas celui de la France ?",
     situation="""
-<p>Vendredi 28 août, 16 h. La pré-rentrée a lieu lundi. Mme Laurent vous arrête dans le couloir : « Lundi, je veux le calendrier annuel de la vie scolaire, sur une page. Je veux savoir qui fait quoi, et quand. L'an dernier, on a couru après tout. »</p>
+<p><strong>Retour en arrière : quelques jours avant votre première semaine.</strong> Vendredi 28 août, 16 h. La pré-rentrée a lieu lundi. Mme Laurent vous arrête dans le couloir : « Lundi, je veux le calendrier annuel de la vie scolaire, sur une page. Je veux savoir qui fait quoi, et quand. L'an dernier, on a couru après tout. »</p>
 <p>Dans le bureau, l'agenda de Mme Martel tient en une feuille couverte de post-it. Les élections des délégués y sont notées « en novembre ». Le recrutement des AED, « après la rentrée ». La formation des délégués, « si on a le temps ». Le bilan de la vie scolaire n'apparaît nulle part.</p>
 <p>Vous avez aussi reçu le calendrier de l'établissement, la liste des journées nationales et les attentes des collègues. Rien n'est encore assemblé.</p>""",
     objectifs=[
@@ -53,7 +53,7 @@ ATELIER_ANNEE = dict(
 <p>Repères du calendrier national (synthèse). Dans un établissement du réseau AEFE, ces dates se transposent au calendrier de l'établissement.</p>
 <table><thead><tr><th>Période</th><th>Repère</th></tr></thead><tbody>
 <tr><td>Septembre</td><td>Semaine de l'engagement lycéen : susciter les candidatures</td></tr>
-<tr><td>Septembre–octobre</td><td>Élections des délégués de classe ; en France, au plus tard avant la fin de la septième semaine de l'année scolaire</td></tr>
+<tr><td>Septembre–octobre</td><td>Élections des délégués de classe : en France, au plus tard avant la fin de la septième semaine de l'année scolaire (la circulaire AEFE sur les instances retient la même limite pour les élections)</td></tr>
 <tr><td>Octobre</td><td>Semaine de la démocratie scolaire ; élections au CVL et au CVC</td></tr>
 <tr><td>Début novembre</td><td>Journée « Non au harcèlement » (premier jeudi qui suit les vacances d'automne)</td></tr>
 <tr><td>9 et 10 décembre</td><td>Journée de la laïcité ; journée des droits de l'homme</td></tr>
@@ -76,7 +76,7 @@ ATELIER_ANNEE = dict(
 <tr><td>Du 22 au 26 mars</td><td>Conseils de classe du deuxième trimestre</td></tr>
 <tr><td>Avril</td><td>Fête nationale du pays d'accueil (jour férié) ; vacances de printemps</td></tr>
 <tr><td>Juin</td><td>Conseils de classe du troisième trimestre ; examens ; commissions d'appel ; dernier conseil d'établissement</td></tr>
-<tr><td>3 juillet</td><td>Fin des cours</td></tr>
+<tr><td>2 juillet</td><td>Fin des cours</td></tr>
 </tbody></table>"""),
         dict(titre="Le cycle de vie d'un AED", type="Établissement", groupe=2, html="""
 <p>Pratique du lycée Horizon, fixée par la direction (AED recrutés en contrat de droit local).</p>

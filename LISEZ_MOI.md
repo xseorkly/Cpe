@@ -1,6 +1,6 @@
 # Entrer dans le métier de CPE
 
-Formation des CPE débutants du réseau AEFE : neuf ateliers progressifs, environ 22 h 30 de travail en temps indicatifs, sans découpage en journées (sessions en présence ou à distance).
+Formation des CPE débutants du réseau AEFE : neuf ateliers progressifs, environ 25 h de travail en temps indicatifs, sans découpage en journées (sessions en présence ou à distance).
 Site statique publié avec GitHub Pages : https://xseorkly.github.io/Cpe/
 
 ## Ce que contient le site
@@ -10,10 +10,11 @@ Site statique publié avec GitHub Pages : https://xseorkly.github.io/Cpe/
 | `index.html` | Stagiaires | Accueil, public, finalité, les 9 ateliers |
 | `positionnement.html` | Stagiaires | Autopositionnement avant l'atelier 1 et après le dernier atelier |
 | `atelier-1.html` à `atelier-9.html` | Stagiaires | Situations-problèmes, chacune avec son propre moteur (débat mouvant, forum-théâtre, tables tournantes, commission simulée, crash-test…), dossier documentaire, rebondissement, production, bilan et propositions de réponse protégés |
-| `carnet.html` | Stagiaires | Toutes les notes réunies ; export Markdown, sauvegarde JSON, import, effacement |
+| `carnet.html` | Stagiaires | Toutes les notes réunies ; export Word, sauvegarde JSON, import, effacement |
 | `mallette.html` | Stagiaires | Neuf fiches réflexes à construire au fil des ateliers |
 | `ressources.html` | Stagiaires | PDF, approfondissements, textes de référence, compétences C1 à C8 et blocs 2026 |
-| `approfondir/` | Stagiaires | Six pages de savoirs développés, liées aux ateliers |
+| `formateur/administration.html` | Formateur | Travaux reçus des équipes : suivi, lecture, retours, PDF, projection, pilotage des étapes |
+| `approfondir/` | Stagiaires | Sept pages de savoirs développés, liées aux ateliers |
 | `formateur/` | Formateur | Programme minuté, fiches par atelier : déroulé, questions pour mettre en difficulté, attendus, vigilance, dossier imprimable, diaporama |
 | `quiz.html` | Tous | Quiz de réactivation, à chaque reprise après une pause |
 | `lexique.html` | Stagiaires | Lexique du CPE débutant (définitions aussi en infobulle dans les ateliers) et fonctionnement des formats |
@@ -24,7 +25,7 @@ Les fiches formateur, les bilans, les propositions de réponse, le guide et le c
 
 ## Mot de passe de la formation
 
-Il n'est écrit nulle part dans le dépôt. Pour régénérer le site, créez le fichier `_build/.mot_de_passe` (exclu par `.gitignore`) contenant le mot de passe, ou définissez la variable d'environnement `CPE_MDP`.
+Il ne figure pas dans les fichiers actuels du dépôt, mais il apparaît dans son historique. Pour régénérer le site, créez le fichier `_build/.mot_de_passe` (exclu par `.gitignore`) contenant le mot de passe, ou définissez la variable d'environnement `CPE_MDP`.
 
 ## Modifier le contenu
 
@@ -38,9 +39,16 @@ python3 _build/build.py   # régénère toutes les pages HTML (après pdfs.py : 
 
 Ne modifiez pas directement les fichiers HTML générés : ils seraient écrasés à la génération suivante. Le style est dans `assets/site.css`, les comportements dans `assets/site.js`.
 
+## Travail d'équipe et administration
+
+- Les questions posées aux équipes, les aides, les fiches « À retenir » et les apports institutionnels sont dans `_build/travaux.py`.
+- Les équipes (une à quatre personnes) s'inscrivent en haut d'un atelier. Un code de six lettres permet de travailler sur plusieurs appareils.
+- À la fin, « Envoyer notre travail » transmet les réponses et un PDF au script Google (`_build/script_google/Code.gs`), qui les range dans Google Drive.
+- Installation : `_build/script_google/INSTALLATION.md`. L'adresse du script se colle dans `assets/config.js`. Le mot de passe d'administration ne s'écrit que dans l'éditeur Apps Script.
+
 ## Données personnelles
 
-Les notes, la progression et le positionnement sont enregistrés uniquement dans le navigateur (`localStorage`, préfixe `cpe3:`). Rien n'est transmis à un serveur. Le lycée Horizon et toutes les situations sont fictifs : ne saisir aucune donnée réelle d'élève.
+Les notes personnelles, la progression et le positionnement sont enregistrés uniquement dans le navigateur (`localStorage`, préfixe `cpe3:`). Le travail d'équipe, lui, est transmis au script Google avec les prénoms, noms et établissement. La mesure d'audience (Umami) est anonyme et sans cookies. Le lycée Horizon et toutes les situations sont fictifs : ne saisir aucune donnée réelle d'élève.
 
 ## Références
 

@@ -74,7 +74,7 @@ NAV = [
 def _ver():
     import hashlib
     h = hashlib.sha1()
-    for f in ("assets/site.css", "assets/site.js", "assets/data.js"):
+    for f in ("assets/site.css", "assets/site.js", "assets/data.js", "assets/config.js", "assets/equipe.js", "assets/pdf.js", "assets/admin.js"):
         p = os.path.join(ROOT, f)
         if os.path.exists(p):
             h.update(open(p, "rb").read())
@@ -98,6 +98,7 @@ def page(rel, title, body, desc="", current="", formateur=False, extra_head=""):
     home = f"{up}formateur/index.html" if formateur else f"{up}index.html"
     if formateur:
         nav = (f'<a href="{up}formateur/index.html"{ARIA if current == "formateur" else ""}>Programme</a>'
+               f'<a href="{up}formateur/administration.html"{ARIA if current == "admin" else ""}>Administration</a>'
                f'<a href="{up}index.html">Vue stagiaire</a>')
     return f"""<!doctype html>
 <html lang="fr">
@@ -109,6 +110,7 @@ def page(rel, title, body, desc="", current="", formateur=False, extra_head=""):
 {robots}
 {mesure}
 <link rel="stylesheet" href="{up}assets/site.css?v={VER}">
+<script src="{up}assets/config.js?v={VER}" defer></script>
 <script src="{up}assets/data.js?v={VER}" defer></script>
 <script src="{up}assets/site.js?v={VER}" defer></script>
 {extra_head}
@@ -127,7 +129,7 @@ def page(rel, title, body, desc="", current="", formateur=False, extra_head=""):
 <footer class="foot">
   <div class="wrap">
     <p>Le lycée Horizon, ses personnels, ses élèves et toutes les situations sont <strong>fictifs</strong>. Ne saisissez aucune donnée réelle d'élève. Les procédures, contacts et circuits d'alerte d'un établissement réel doivent être vérifiés avec la direction.</p>
-    <p class="small">{esc(C.TITRE)} · {esc(C.SOUS_TITRE)} · {esc(C.VERSION)} · Les notes saisies restent dans votre navigateur.</p>
+    <p class="small">{esc(C.TITRE)} · {esc(C.SOUS_TITRE)} · {esc(C.VERSION)} · Vos notes personnelles restent dans votre navigateur ; seul le travail d'équipe est envoyé au formateur. Mesure d'audience anonyme, sans cookies.</p>
   </div>
 </footer>
 </body>
@@ -140,6 +142,7 @@ def page(rel, title, body, desc="", current="", formateur=False, extra_head=""):
 # --------------------------------------------------------------------------
 import ateliers as A  # noqa: E402
 import atelier_pages as AP  # noqa: E402
+import travaux  # noqa: E402
 
 BUT = {
     "Découvrir mon métier de CPE": "Situer ce qui relève de mes missions, de la coopération et de la décision d'une autre autorité.",
@@ -173,7 +176,8 @@ C.DUREE_TOTALE = f"environ {arrondi(total_parcours())} de travail, temps indicat
 
 def atelier_page(a):
     body = AP.atelier_page(C, a, MALLETTE_BY_ATELIER)
-    write(f"atelier-{a['n']}.html", page(f"atelier-{a['n']}.html", f"Atelier {a['n']} · {a['titre']} · CPE", body, desc=a["problematique"]))
+    js = f'<script src="assets/pdf.js?v={_ver()}" defer></script>\n<script src="assets/equipe.js?v={_ver()}" defer></script>'
+    write(f"atelier-{a['n']}.html", page(f"atelier-{a['n']}.html", f"Atelier {a['n']} · {a['titre']} · CPE", body, desc=a["problematique"], extra_head=js))
 
 
 def formateur_page(a):
@@ -277,7 +281,7 @@ def positionnement_page():
   <p class="small muted">Soyez précis plutôt que généreux : un positionnement étayé par des faits vaut mieux qu'un sentiment général de maîtrise.</p></section>
   <section class="block" id="fin">
     <div class="tablewrap"><table class="positionnement"><thead><tr><th>Ce que je sais faire</th><th>Début</th><th>Fin</th><th>Écart</th></tr></thead><tbody>{"".join(rows)}</tbody></table></div>
-    <div class="actions"><button class="btn" type="button" data-export="md">Exporter mon positionnement et mon carnet</button><button class="btn ghost" type="button" data-print-page>Imprimer</button></div>
+    <div class="actions"><button class="btn" type="button" data-export="doc">Exporter mon positionnement et mon carnet</button><button class="btn ghost" type="button" data-print-page>Imprimer</button></div>
   </section>
   <section class="block"><h2>Après la formation</h2><p>Repérez les deux gestes où votre positionnement final reste à 1 ou 2. Ce sont vos priorités de formation continue : notez-les dans votre <a href="carnet.html">carnet</a> et parlez-en à votre chef d'établissement.</p></section>
 </div>"""
@@ -289,11 +293,11 @@ def positionnement_page():
 # --------------------------------------------------------------------------
 def carnet_page():
     body = """
-<section class="hero"><div class="wrap"><p class="eyebrow">Journal réflexif</p><h1>Mon carnet</h1><p class="lead">Toutes les notes saisies dans les ateliers, la mallette et les approfondissements sont réunies ici. Elles restent uniquement dans ce navigateur : exportez-les pour les conserver.</p></div></section>
+<section class="hero"><div class="wrap"><p class="eyebrow">Journal réflexif</p><h1>Mon carnet</h1><p class="lead">Vos notes personnelles et le travail de votre équipe sont réunis ici. Vos notes personnelles restent dans ce navigateur : exportez-les pour les conserver.</p></div></section>
 <div class="wrap">
   <section class="block">
     <div class="actions">
-      <button class="btn" type="button" data-export="md">Exporter en texte (Markdown)</button>
+      <button class="btn" type="button" data-export="doc">Exporter pour Word</button>
       <button class="btn ghost" type="button" data-export="json">Sauvegarder (fichier réimportable)</button>
       <label class="btn ghost file-btn">Réimporter une sauvegarde<input type="file" accept="application/json,.json" data-import hidden></label>
       <button class="btn ghost" type="button" data-print-page>Imprimer</button>
@@ -338,7 +342,7 @@ def mallette_page():
 </section>""")
     body = f"""
 <section class="hero"><div class="wrap"><p class="eyebrow">Mes outils de prise de poste</p><h1>Ma mallette professionnelle</h1><p class="lead">Neuf fiches à construire au fil des ateliers, puis à personnaliser dans votre établissement. Elles ne remplacent ni un protocole validé, ni les procédures locales.</p>
-<div class="hero-actions"><a class="btn light" href="ressources/04_Mallette_Reflexe_Fiches_Operationnelles.pdf">Version PDF à imprimer</a><button class="btn light ghost" type="button" data-export="md">Exporter mes fiches</button></div></div></section>
+<div class="hero-actions"><a class="btn light" href="ressources/04_Mallette_Reflexe_Fiches_Operationnelles.pdf">Version PDF à imprimer</a><button class="btn light ghost" type="button" data-export="doc">Exporter mes fiches</button></div></div></section>
 <div class="wrap"><nav class="toc">{"".join(f'<a href="#fiche-{i}">{i} · {esc(t)}</a>' for i, (_, t, _) in enumerate(MALLETTE, 1))}</nav>
 {"".join(fiches)}
 <section class="fiche"><header><span class="doc-no">Annexe</span><h2>Feuille de route : mes trente premiers jours</h2></header>
@@ -352,7 +356,7 @@ def mallette_page():
 # --------------------------------------------------------------------------
 PDFS = [
     ("02_Carnet_Stagiaire_Journal_Reflexif.pdf", "Carnet du stagiaire", "Version papier du carnet : une page par atelier, le positionnement et le plan des trente premiers jours."),
-    ("04_Mallette_Reflexe_Fiches_Operationnelles.pdf", "Mallette réflexe", "Huit fiches opérationnelles à personnaliser dans son établissement."),
+    ("04_Mallette_Reflexe_Fiches_Operationnelles.pdf", "Mallette réflexe", "Huit fiches opérationnelles à personnaliser. La neuvième, le calendrier annuel, se construit en ligne dans la mallette."),
     ("03_Banque_Prompts_IA_Metier_CPE.pdf", "Banque de prompts IA", "Douze amorces pour s'entraîner et préparer son travail, sans donnée personnelle ni décision déléguée."),
 ]
 
@@ -472,7 +476,7 @@ def formateur_index():
     cards = "".join(f'<li class="card-atelier"><a href="atelier-{a["n"]}.html"><span class="card-no">{a["n"]:02d}</span><span class="card-txt"><strong>{esc(a["titre"])}</strong><span>{fmt_min(AP.duree(C, a))} · {len(a["temps"])} étapes</span></span></a></li>' for a in C.ATELIERS)
     body = f"""
 <section class="hero hero-formateur"><div class="wrap"><p class="eyebrow">Espace formateur · {esc(C.DUREE_TOTALE)}</p><h1>Conduire la formation</h1><p class="lead">Déroulés, éléments de correction, points de vigilance et bilans à projeter. Les fiches de chaque atelier et le guide PDF s'ouvrent avec le mot de passe de la formation.</p>
-<div class="hero-actions"><a class="btn light" href="../ressources/01_Guide_Formateur_Pedagogie_Active.pdf">Guide formateur (PDF protégé)</a> <a class="btn light" href="../ressources/05_Cahier_du_formateur.pdf" download>Cahier du formateur, point par point (PDF protégé)</a></div></div></section>
+<div class="hero-actions"><a class="btn light" href="administration.html">Administration : les travaux des équipes</a> <a class="btn light ghost" href="../ressources/01_Guide_Formateur_Pedagogie_Active.pdf">Guide formateur (PDF protégé)</a> <a class="btn light ghost" href="../ressources/05_Cahier_du_formateur.pdf" download>Cahier du formateur, point par point (PDF protégé)</a></div></div></section>
 <div class="wrap">
   <section class="block"><h2>Le parcours et ses temps indicatifs</h2><p class="muted">Aucun découpage en journées : enchaînez les ateliers dans l'ordre, au rythme du groupe. Un atelier commencé peut se terminer à la session suivante, en présence ou à distance. À chaque reprise, ouvrez par le quiz de réactivation. Total indicatif : {fmt_min(total_parcours())}.</p><div class="days">{"".join(prog)}</div></section>
   <section class="block"><h2>La scénarisation des neuf ateliers</h2>
@@ -488,6 +492,18 @@ def formateur_index():
   <section class="block"><h2>Confidentialité de cet espace</h2><p>Les corrigés, les déroulés détaillés, les cartes secrètes, les bilans, le guide PDF et les dossiers complets sont chiffrés avec le mot de passe de la formation. Cette page d'accueil, elle, est lisible par qui connaît son adresse. Ne communiquez pas le mot de passe aux stagiaires avant la fin de l'atelier concerné.</p></section>
 </div>"""
     write("formateur/index.html", page("formateur/index.html", "Espace formateur · CPE", body, formateur=True, current="formateur"))
+
+
+# --------------------------------------------------------------------------
+# Administration : travaux reçus des équipes (voir script_google/)
+# --------------------------------------------------------------------------
+def administration_page():
+    body = """
+<section class="hero hero-formateur hero-admin"><div class="wrap"><p class="eyebrow">Espace formateur</p><h1>Administration</h1><p class="lead">Les travaux des équipes, atelier par atelier : suivre, lire, commenter, projeter.</p></div></section>
+<div class="wrap" id="admin"><p class="muted">Chargement…</p></div>
+<noscript><p class="wrap">Cette page a besoin de JavaScript.</p></noscript>"""
+    js = f'<script src="../assets/pdf.js?v={_ver()}" defer></script>\n<script src="../assets/admin.js?v={_ver()}" defer></script>'
+    write("formateur/administration.html", page("formateur/administration.html", "Administration · CPE", body, formateur=True, current="admin", extra_head=js))
 
 
 # --------------------------------------------------------------------------
@@ -535,13 +551,13 @@ def approfondir_pages():
 def site_data_js():
     import json
     data = {
-        "ateliers": [{"n": a["n"], "titre": a["titre"], "but": a["but"], "temps": [t["titre"] for t in a["temps"]]} for a in C.ATELIERS],
+        "ateliers": [{"n": a["n"], "titre": a["titre"], "but": a["but"], "temps": [t["titre"] for t in a["temps"]], "travaux": travaux.questions(a), "seq": next(([[h, x] for h, x in p["sequence"]] for p in a["phases"] if p.get("sequence")), [])} for a in C.ATELIERS],
         "mallette": [t for _, t, _ in MALLETTE],
         "approfondir": C.APPROFONDIR,
         "echelle": C.ECHELLE,
     }
     with open(os.path.join(ROOT, "assets", "data.js"), "w", encoding="utf-8") as f:
-        f.write("window.CPE_DATA=" + json.dumps(data, ensure_ascii=False) + ";\n")
+        f.write("window.CPE_DATA=" + re.sub(r" ([:;?!»])", "\u00a0\\1", json.dumps(data, ensure_ascii=False)) + ";\n")
 
 
 def main():
@@ -555,6 +571,7 @@ def main():
     mallette_page()
     ressources_page()
     formateur_index()
+    administration_page()
     quiz_page()
     lexique_page()
     approfondir_pages()

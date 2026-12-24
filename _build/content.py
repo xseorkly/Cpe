@@ -9,7 +9,7 @@ par build.py. Toutes les situations du lycée Horizon sont fictives.
 TITRE = "Entrer dans le métier de CPE"
 SOUS_TITRE = "Formation AEFE · CPE débutants"
 DUREE_TOTALE = ""  # calculée par build.py à partir des ateliers
-VERSION = "Version 3.1 · octobre 2026"
+VERSION = "Version 4.0 · décembre 2026"
 
 PUBLIC = (
     "Personnels qui exercent ou vont exercer les fonctions de conseiller "
@@ -101,7 +101,7 @@ ECHELLE = [
 ]
 
 # Durée du bilan de chaque atelier (minutes)
-BILAN_MIN = 20
+BILAN_MIN = 35
 
 # Déroulé indicatif du parcours (formateur). Les ateliers prennent leur durée
 # dans scenarios.py (somme des étapes + bilan). Aucun découpage en journées :
@@ -296,4 +296,5 @@ APPROFONDIR = {
     "adolescence": "Comprendre l'adolescent : psychologie, émotions et éducabilité",
     "accompagnement": "Accompagner, réguler et protéger",
     "integration": "Transférer : les trente premiers jours",
+    "democratie": "Faire vivre la participation des élèves",
 }

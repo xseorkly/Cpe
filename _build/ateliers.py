@@ -247,7 +247,7 @@ ATELIERS.append(dict(
         dict(t="points", titre="Ce que vous avez dû trancher", points=["Un texte au mur depuis des années… et abrogé depuis 2015", "Une fiche de poste signée… qui attribue au CPE des pouvoirs qu'il n'a pas", "Des attentes contradictoires sur ce qu'est « un bon CPE »", "Une mise en cause publique dès la deuxième journée"]),
         dict(t="etapes", titre="Un métier qui a changé de nature", etapes=[("1970", "Création du corps des CPE, qui succède aux surveillants généraux"), ("1982", "Première circulaire de missions : fonctionnement, collaboration, animation"), ("2013", "Référentiel de compétences : 14 compétences communes et 8 spécifiques (C1 à C8)"), ("2015", "Nouvelle circulaire : politique éducative, suivi des élèves, organisation de la vie scolaire"), ("2026", "Référentiel de formation en quatre blocs")], source="Décret n° 70-738 du 12 août 1970 ; circulaires de 1982 et 2015 ; arrêté du 1er juillet 2013"),
         dict(t="deux", titre="De la surveillance à l'éducation", a=("Hier : le surveillant général", ["Faire respecter l'ordre", "Contrôler les effectifs", "Sanctionner"]), b=("Aujourd'hui : le CPE", ["Contribuer à la politique éducative", "Suivre chaque élève et coopérer", "Organiser la vie scolaire au service des apprentissages"]), source="Circulaire n° 2015-139"),
-        dict(t="def", titre="La hiérarchie des normes, appliquée", terme="Loi › décret › arrêté › circulaire › règlement intérieur › fiche de poste", definition="Un document de rang inférieur ne peut pas contredire un texte supérieur. Une fiche de poste ne peut pas confier au CPE une décision que le code de l'éducation réserve au chef d'établissement, comme une exclusion.", source="Dans le réseau AEFE, le statut de l'établissement et le droit local s'ajoutent : à vérifier avec la direction"),
+        dict(t="def", titre="La hiérarchie des normes, appliquée", terme="Loi › décret › arrêté › règlement intérieur", definition="Un texte de rang inférieur ne peut pas contredire un texte supérieur. La circulaire explique et oriente. La fiche de poste, elle, n'est pas une norme juridique : elle décrit votre travail dans ce cadre. Elle ne peut donc pas confier au CPE une décision que le code de l'éducation réserve au chef d'établissement, comme une exclusion.", source="Dans le réseau AEFE, le statut de l'établissement et le droit local s'ajoutent : à vérifier avec la direction"),
         dict(t="etapes", titre="Quatre verbes pour situer chaque demande", etapes=[("Je décide", "Ce qui relève de mon champ : organisation du service, suivi de l'assiduité, punitions prévues au RI"), ("Je conseille", "J'éclaire la décision de la direction : sanction, organisation, priorités"), ("Je coopère", "Je travaille avec le professeur principal, l'infirmière, la psychologue, la famille"), ("Je signale", "Je transmets sans délai à l'autorité compétente : danger, faits graves")]),
         dict(t="def", titre="L'identité professionnelle", terme="Identité pour soi et identité pour autrui", definition="Pour le sociologue Claude Dubar, l'identité professionnelle se construit dans la négociation entre l'image que l'on a de son métier et celle que les autres nous attribuent. Les représentations des collègues ne définissent pas le métier, mais on ne peut pas les ignorer : on les fait évoluer par la pratique et par l'explicitation.", source="Claude Dubar, La socialisation, 1991"),
         dict(t="etapes", titre="Répondre à une mise en cause", etapes=[("Ne pas répondre à chaud", "Ni par courriel collectif, ni dans le couloir"), ("Rencontrer la personne", "En tête-à-tête, avant toute réunion"), ("Revenir aux faits et au cadre", "Ce qui s'est passé, qui décide de quoi"), ("Proposer ce que je peux faire", "Suivi de l'élève, retour d'information"), ("Informer la direction", "Sans dramatiser ni se plaindre")]),
@@ -265,8 +265,8 @@ ATELIERS.append(dict(
     accroche="On me demande un planning et des chiffres : et si le problème était ailleurs ?",
     problematique="La proviseure exige un nouveau planning pour lundi et « des chiffres en baisse » pour le conseil d'établissement. Comment organiser le service à partir d'un vrai diagnostic, plutôt que de boucher les trous et de produire les chiffres attendus ?",
     situation="""
-<p>Troisième semaine de septembre. Chaque matin, une file d'élèves s'étire devant le portail jusqu'à 8 h 15. Les professeurs de première heure se plaignent d'élèves qui arrivent par vagues. Mercredi, une bousculade dans la cour a fini à l'infirmerie.</p>
-<p>Mme Laurent vous écrit : elle veut un nouveau planning des AED pour lundi, et des retards « en nette baisse » à présenter au conseil d'établissement du 15 octobre. Les professeurs réclament un AED par couloir. Les parents demandent plus de monde au portail. Vous n'aurez aucun poste supplémentaire.</p>
+<p>Fin septembre. Chaque matin, une file d'élèves s'étire devant le portail jusqu'à 8 h 15. Les professeurs de première heure se plaignent d'élèves qui arrivent par vagues. Mercredi, une bousculade dans la cour a fini à l'infirmerie.</p>
+<p>Mme Laurent vous écrit : elle veut un nouveau planning des AED pour lundi, et des retards « en nette baisse » à présenter au conseil d'établissement du 12 novembre. Les professeurs réclament un AED par couloir. Les parents demandent plus de monde au portail. Vous n'aurez aucun poste supplémentaire.</p>
 <p>Vous héritez du planning de Mme Martel, d'un tableau de chiffres et de beaucoup d'avis.</p>""",
     objectifs=[
         "Lire un indicateur de façon critique : dénominateur, période, mode de saisie.",
@@ -288,14 +288,15 @@ ATELIERS.append(dict(
     ],
     docs=[
         dict(titre="Le message de la proviseure", type="Messages", html="""
-<blockquote>« Les retards du matin sont devenus inacceptables et les parents s'en plaignent. Je veux un nouveau planning des AED pour lundi. Pour le conseil d'établissement du 15 octobre, j'aurai besoin de chiffres qui montrent une nette amélioration. Je compte sur vous. »</blockquote>"""),
+<blockquote>« Les retards du matin sont devenus inacceptables et les parents s'en plaignent. Je veux un nouveau planning des AED pour lundi. Pour le conseil d'établissement du 12 novembre, j'aurai besoin de chiffres qui montrent une nette amélioration. Je compte sur vous. »</blockquote>"""),
         dict(titre="Le planning hérité de Mme Martel", type="Établissement", html="""
 <table class="center"><thead><tr><th>Créneau</th><th>Portail</th><th>Cour</th><th>Étude</th><th>Cantine</th><th>Accueil VS</th></tr></thead><tbody>
 <tr><td>T1 · 08:00–08:30</td><td>Bérénice</td><td>Camille</td><td>—</td><td>—</td><td>Antoine</td></tr>
 <tr><td>T2 · 10:00–10:30</td><td>—</td><td>Antoine</td><td>Elsa</td><td>—</td><td>Fabien</td></tr>
 <tr><td>T3 · 12:00–12:30</td><td>—</td><td>Antoine</td><td>—</td><td>David</td><td>Camille</td></tr>
 <tr><td>T4 · 13:15–13:45</td><td>Antoine</td><td>—</td><td><em>à voir</em></td><td>—</td><td>Elsa</td></tr>
-</tbody></table>"""),
+</tbody></table>
+<p class="note">Planning préparé en juin par Mme Martel. Le secrétariat y a ajouté Bérénice, recrutée à la rentrée, sans le revoir.</p>"""),
         dict(titre="Trois semaines de chiffres", type="Données", groupe=1, html="""
 <table><thead><tr><th>Indicateur (total de la semaine)</th><th>S1 · 7–11 sept.</th><th>S2 · 14–18 sept.</th><th>S3 · 21–25 sept.</th></tr></thead><tbody>
 <tr><td>Retards au créneau T1</td><td>58</td><td>61</td><td>45</td></tr>
@@ -313,7 +314,7 @@ ATELIERS.append(dict(
         dict(titre="Note du référent numérique", type="Établissement", groupe=1, html="""
 <blockquote>« Du 14 au 16 septembre, la tablette de saisie du portail était hors service. Les AED ont noté les retards sur papier. Une partie seulement a été ressaisie ensuite dans le logiciel. »</blockquote>"""),
         dict(titre="Observation d'un matin au portail", type="Observation", groupe=2, html="""
-<p>Comptage réalisé par vous, mardi 23 septembre.</p>
+<p>Comptage réalisé par vous, mardi 22 septembre.</p>
 <table class="center"><thead><tr><th>Tranche</th><th>Élèves entrés</th><th>Remarque</th></tr></thead><tbody>
 <tr><td>07:40–07:50</td><td>95</td><td></td></tr>
 <tr><td>07:50–07:58</td><td>160</td><td></td></tr>
@@ -649,7 +650,7 @@ ATELIERS.append(dict(
     problematique="Un élève de 4e met plusieurs adultes à bout et un professeur exige son exclusion de cours. Comment comprendre ce qui se joue sans excuser ni diagnostiquer, et tenir le cadre sans humilier, quand les adultes eux-mêmes ne sont pas d'accord ?",
     situation="""
 <p>Noah, 13 ans, est en 4e. En trois semaines, il a cumulé quatre fiches d'incident, surtout en français et en étude. Mme Roche, sa professeure de français, vous écrit qu'elle « ne le prendra plus en cours ». Antoine, AED, est catégorique : « Il le fait exprès. » Un autre AED a lu un article et pense que « c'est sûrement un TDAH ».</p>
-<p>Pourtant, en EPS, Noah est décrit comme un élève moteur. Sa mère a demandé un rendez-vous. Le conseil de classe du premier trimestre approche, et l'équipe attend votre avis.</p>""",
+<p>Pourtant, en EPS, Noah est décrit comme un élève moteur. Sa mère a demandé un rendez-vous. La commission de suivi se réunit la semaine prochaine, et l'équipe attend votre avis.</p>""",
     objectifs=[
         "Réécrire une fiche d'incident en séparant faits, interprétations et jugements.",
         "Formuler des hypothèses alternatives et identifier les informations manquantes.",
@@ -665,6 +666,7 @@ ATELIERS.append(dict(
         "La réponse s'appuie sur des faits observables, pas sur des jugements ni sur un diagnostic.",
         "Elle ne contient aucune information de santé et ne transmet pas le compte rendu de la psychologue.",
         "Elle ne désavoue pas Mme Roche, ne lui donne pas raison par principe, et dit pourquoi une exclusion « jusqu'aux vacances » n'est pas possible.",
+        "La grille d'observation ne demande que des faits visibles, dit qui observe, quand, et à qui elle est remise.",
         "Elle propose un appui concret en classe et l'observation de deux semaines prévue avec les AED.",
         "Elle fixe une date de bilan partagé avec l'équipe.",
     ],
@@ -903,7 +905,7 @@ ATELIERS.append(dict(
 <p>Pour chaque entretien, le joueur de Mila et le joueur du père reçoivent du formateur une carte personnelle que le CPE ne connaît pas.</p>
 <div class="cards"><div class="card"><h4>Observateur</h4><p>Relevez : l'annonce du cadre, les questions ouvertes, les reformulations, ce qui a ouvert ou fermé la parole, la conclusion et la date de suivi.</p></div></div>"""),
         dict(titre="Ce que Mila finit par dire", type="Rebondissement", html="""
-<blockquote>« Les semaines chez papa, il part travailler à 6 h. C'est moi qui emmène mon petit frère à son école, à l'autre bout de la ville, puis je cours prendre le bus. Le soir, je le garde jusqu'à 20 h. Les semaines chez maman, je n'arrive plus à me lever, je suis épuisée. Je ne veux pas que papa ait des ennuis. Et je ne veux pas que maman le sache, sinon ils vont encore se disputer. »</blockquote>"""),
+<blockquote>« Les semaines chez papa, il part travailler à 6 h. C'est moi qui emmène mon petit frère, il a six ans, à son école, à l'autre bout de la ville, puis je cours prendre le bus. Le soir, je le garde jusqu'à 20 h. Les semaines chez maman, je n'arrive plus à me lever, je suis épuisée. Je ne veux pas que papa ait des ennuis. Et je ne veux pas que maman le sache, sinon ils vont encore se disputer. »</blockquote>"""),
         dict(titre="Cartes secrètes des entretiens (remises par le formateur)", type="Simulation", secret=True, html="""
 <div class="cards">
 <div class="card"><h4>Mila</h4><p>Au départ : « Je suis fatiguée des remarques sur mes retards. »</p><p>Si le CPE pose une question ouverte : « Le matin, je n'ai pas envie de venir. »</p><p>Si le CPE reformule sans juger et annonce le cadre : vous finissez par expliquer vos matins (voir le document 10, que le formateur vous remettra).</p><p>Si le CPE parle d'abord des retenues : vous vous fermez.</p></div>
@@ -972,7 +974,7 @@ ATELIERS.append(dict(
 <p><strong>Le cadre.</strong> Un règlement intérieur peut prévoir une punition après trois retards, mais une application automatique sans examen de la situation contredit l'individualisation et ne traite pas la cause. L'article L131-8 vise les absences (pas les retards) et la procédure française devant l'autorité académique ; à l'étranger, elle ne s'applique pas telle quelle : vérifier la procédure de l'établissement. La mention « à appliquer systématiquement » n'a aucune valeur.</p>
 <p><strong>Les signaux.</strong> Les retards ne suivent pas seulement la garde : la dernière semaine, chez la mère, en compte cinq. Le trajet explique une partie des retards, pas la baisse des résultats, l'isolement, ni l'endormissement en EPS. La convergence de ces signaux justifie de chercher ce qui se passe hors du lycée, sans conclure.</p>
 <p><strong>La famille.</strong> Les deux parents exercent l'autorité parentale : l'établissement informe les deux, et ne peut pas exclure la mère à la demande du père. Répondre à la menace par des faits et une proposition de rencontre.</p>
-<p><strong>Rebondissement.</strong> Mila porte chaque matin la charge de son petit frère et elle est épuisée : c'est une difficulté familiale sérieuse, pas en soi un danger qui impose une alerte immédiate. À Mila : la remercier, ne pas promettre de taire ce qui doit être traité, lui dire que l'on va chercher une solution avec ses parents sans les mettre en faute. Ensuite : informer la direction, solliciter l'infirmière et, s'il existe, le service social ou son équivalent local ; rencontrer le père sans le culpabiliser (horaires, solution de garde) ; informer les deux parents de ce qui concerne la scolarité, sans entrer dans leur conflit. Les retenues sont suspendues : elles ne sont plus le sujet. Si la situation s'aggravait (enfant laissé seul, épuisement majeur, mise en danger), elle relèverait du circuit de protection.</p>""",
+<p><strong>Rebondissement.</strong> Mila porte chaque matin la charge de son petit frère et elle est épuisée : c'est une difficulté familiale sérieuse, pas en soi un danger qui impose une alerte immédiate. À Mila : la remercier, ne pas promettre de taire ce qui doit être traité, lui dire que l'on va chercher une solution avec ses parents sans les mettre en faute. Ensuite : informer la direction, solliciter l'infirmière et, s'il existe, le service social ou son équivalent local ; rencontrer le père sans le culpabiliser (horaires, solution de garde) ; informer les deux parents de ce qui concerne la scolarité, sans entrer dans leur conflit. Les retenues sont suspendues : elles ne sont plus le sujet. Si la situation s'aggravait (enfant laissé seul, épuisement majeur, mise en danger), elle relèverait du circuit de protection. <strong>À discuter au bilan :</strong> le petit frère a six ans et Mila, collégienne, le garde seule chaque soir jusqu'à 20 h une semaine sur deux. C'est une raison de ne pas décider seul : la direction est informée le jour même et l'évaluation se fait à plusieurs, selon le droit local. En cas de doute sur un danger, on alerte.</p>""",
         vigilance=[
             "Toute difficulté familiale n'est pas un danger : l'atelier entraîne au discernement entre accompagnement et alerte, sans minimiser ni dramatiser.",
             "Le document 10 n'est remis qu'aux triades qui ont ouvert la parole : en tirer la leçon au bilan, sans culpabiliser ceux qui ne l'ont pas obtenu.",
@@ -1044,7 +1046,7 @@ ATELIERS.append(dict(
         dict(titre="Les principes du droit disciplinaire", type="Texte officiel", groupe=1, html="""
 <ol>
 <li><strong>Légalité :</strong> seules les sanctions prévues par les textes et le règlement intérieur peuvent être prononcées.</li>
-<li><strong>Contradictoire :</strong> l'élève et ses représentants légaux sont informés des faits et peuvent présenter leur défense, avec un délai, avant toute sanction.</li>
+<li><strong>Contradictoire :</strong> l'élève et ses représentants légaux sont informés des faits et peuvent présenter leur défense avant toute sanction. En France, l'élève dispose d'au moins deux jours ouvrables lorsque le chef d'établissement décide seul, et il est informé de son droit de garder le silence (code de l'éducation, art. R. 421-10-1 et R. 511-12-1).</li>
 <li><strong>Proportionnalité :</strong> la sanction est graduée selon la gravité des faits.</li>
 <li><strong>Individualisation :</strong> elle tient compte de la situation de chaque élève et de sa part dans les faits ; pas de sanction collective.</li>
 <li><strong>Non bis in idem :</strong> on ne sanctionne pas deux fois les mêmes faits.</li>
@@ -1283,7 +1285,7 @@ ATELIERS.append(dict(
 </ul>"""),
         dict(titre="Le message de la direction", type="Messages", groupe=4, html="""
 <blockquote>M. Vidal : « Un espace calme, pourquoi pas, mais je n'ai pas de salle libre, pas de budget voté et des contraintes de surveillance. Je ne veux pas d'une nouvelle déception comme les casiers. Qu'ils viennent avec un projet sérieux. »</blockquote>
-<p class="note">Le conseil d'établissement qui vote le budget se réunit le 20 novembre.</p>"""),
+<p class="note">Le conseil d'établissement qui vote le budget se réunit le 23 novembre (il était prévu le 12).</p>"""),
         dict(titre="Cartes de la répétition", type="Simulation", groupe=4, html="""
 <div class="cards">
 <div class="card"><h4>L'élu ou l'élue</h4><p>Vous présentez le projet d'espace calme en deux minutes : le besoin, ce que disent les élèves, ce que vous demandez exactement.</p></div>
@@ -1333,7 +1335,7 @@ ATELIERS.append(dict(
         "Que pouvez-vous dire, et ne pas dire, à partir de 100 réponses volontaires ?",
         "Dans votre établissement, que sont devenues les dernières propositions des élus ?",
     ],
-    approfondir=None,
+    approfondir="democratie",
     refs=["democratie", "aefe_instances", "missions"],
     formateur=dict(
         materiel=["Dossier en quatre jeux", "Cartes du document 10", "Document 11 imprimé à part"],
@@ -1357,7 +1359,7 @@ ATELIERS.append(dict(
 <p><strong>Le cadre.</strong> Les droits des lycéens ne permettent pas d'empêcher l'accès au lycée : l'exercice de ces droits ne doit porter atteinte ni aux enseignements, ni à la sécurité, ni à la liberté d'autrui. Le CPE n'interdit pas seulement : il propose des formes légitimes (pétition, motion au CVL, publication, réunion d'information, présentation au conseil d'établissement).</p>
 <p><strong>Les chiffres.</strong> Question orientée (« ENFIN », « comme dans tous les bons lycées »), diffusion limitée aux terminales, réponses volontaires, 100 sur 300 : rien ne permet de parler au nom des lycéens. On peut dire que 87 des 100 répondants, majoritairement en terminale, sont favorables. Une consultation neutre, ouverte à tous les niveaux et au collège via le CVC, est nécessaire.</p>
 <p><strong>La confiance.</strong> Le projet de casiers est mort faute de suite écrite et de retour aux élèves. La participation s'effondre quand la parole ne produit rien de visible. Il faut une boucle de retour : ce qui a été demandé, ce qui a été répondu, pourquoi.</p>
-<p><strong>Les contraintes.</strong> Obtenir avant la réunion : salle possible, coût, surveillance, calendrier du conseil d'établissement du 20 novembre. Viser une proposition présentable à cette date.</p>
+<p><strong>Les contraintes.</strong> Obtenir avant la réunion : salle possible, coût, surveillance, calendrier du conseil d'établissement du 23 novembre. Viser une proposition présentable à cette date.</p>
 <p><strong>Rebondissement.</strong> La liberté de publication engage la responsabilité des auteurs ; les propos sans preuve visant nommément une personne peuvent être diffamatoires. Le chef d'établissement peut suspendre ou interdire la diffusion d'une publication qui porte gravement atteinte aux droits d'autrui ; ce n'est pas au CPE de « confisquer ». Le CPE reçoit les rédacteurs pour travailler la vérification des faits et le droit de réponse, et alerte la direction sur la situation du cuisinier.</p>""",
         vigilance=[
             "Les stagiaires oscillent entre « tout interdire » et « laisser faire » : la posture attendue est l'accompagnement exigeant.",
@@ -1471,7 +1473,7 @@ ATELIERS.append(dict(
         "Quelles sont vos deux priorités pour votre première semaine ?",
     ],
     approfondir="integration",
-    refs=["formation", "competences", "missions", "phare"],
+    refs=["protection", "discipline", "missions", "formation", "competences"],
     formateur=dict(
         materiel=["Les six événements imprimés séparément, ou révélés à l'écran", "Document 5 imprimé à part", "Chronomètre", "Grille d'observation par observateur"],
         deroule=[
@@ -1539,3 +1541,8 @@ for _i, _a in enumerate(ATELIERS, 1):
 from scenarios import appliquer  # noqa: E402
 
 appliquer(ATELIERS)
+
+# Travail d'équipe en ligne, aides, fiches « À retenir » et apports institutionnels
+import travaux  # noqa: E402
+
+travaux.appliquer(ATELIERS)

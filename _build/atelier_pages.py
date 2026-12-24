@@ -259,6 +259,65 @@ def competences_list(C, a):
     return '<ul class="comp-list">' + "".join(f'<li><abbr title="{esc(C.C2013[k])}">{k}</abbr><span>{esc(C.C2013[k])}</span></li>' for k in a["competences"]) + "</ul>"
 
 
+def champ(a, i, cle, label, lignes=4, court=False, classe=""):
+    """Champ d'équipe : partagé entre les membres et envoyé au formateur."""
+    n, ident = a["n"], "eq-" + cle.replace(":", "-")
+    lab = f"Atelier {n} · Étape {i} · {label}"
+    if court:
+        return f'<textarea id="{ident}" rows="1" data-note="{cle}" data-team data-label="{esc(lab)}" aria-label="{esc(label)}"></textarea>'
+    return (f'<div class="team-field {classe}"><label for="{ident}">{esc(label)}</label>'
+            f'<textarea id="{ident}" rows="{lignes}" maxlength="6000" data-note="{cle}" data-team data-label="{esc(lab)}"></textarea></div>')
+
+
+def grille_html(a, i, g):
+    n = a["n"]
+    pre = "a2:cal" if g["id"] == "cal" else f"a{n}:e{i}:{g['id']}"
+    head = "".join(f'<th scope="col">{esc(c)}</th>' for c in g["cols"])
+    rows = "".join(
+        f'<tr><th scope="row">{esc(r)}</th>' + "".join(
+            f'<td data-col="{esc(c)}"><textarea rows="{1 if g.get("court") else 2}" aria-label="{esc(r)} · {esc(c)}" data-note="{pre}:{ri}:{ci}" data-team data-label="Atelier {n} · {esc(g["titre"])} · {esc(r)} · {esc(c)}"></textarea></td>'
+            for ci, c in enumerate(g["cols"], 1)) + "</tr>"
+        for ri, r in enumerate(g["rows"], 1))
+    ctrl = f' data-controle="{g["controle"]}"' if g.get("controle") else (' data-controle="cal"' if g["id"] == "cal" else "")
+    note = f'<p class="small muted">{esc(g["note"])}</p>' if g.get("note") else ""
+    alerte = '<div class="controle" data-controle-out aria-live="polite" hidden></div>' if ctrl else ""
+    return (f'<div class="planner"{ctrl}><p class="label">{esc(g["titre"])}</p><div class="tablewrap"><table class="planner-grid">'
+            f'<thead><tr><th></th>{head}</tr></thead><tbody>{rows}</tbody></table></div>{note}{alerte}</div>')
+
+
+def aide_html(w):
+    ai = w.get("aide")
+    if not ai:
+        return ""
+    noms = ("Où chercher", "Comment s'y prendre", "Une amorce à compléter")
+    items = "".join(f'<details class="aide-n"><summary><span class="aide-no">{k}</span>{esc(nm)}</summary><p>{esc(x)}</p></details>'
+                    for k, (nm, x) in enumerate(zip(noms, ai), 1) if x)
+    return f'<div class="aide"><p class="label">Besoin d\'un coup de pouce ?</p><p class="small muted">Cherchez d\'abord sans aide, puis ouvrez-les une par une.</p>{items}</div>'
+
+
+def travail_html(a, i):
+    """Réponses de l'équipe à l'étape i (hors missions, placées dans leurs cartes)."""
+    w = a["travail"].get(i)
+    if not w:
+        return ""
+    corps = grille_html(a, i, w["grille"]) if w.get("grille") else ""
+    for qi, q in enumerate(w.get("q", []), 1):
+        t, l = q if isinstance(q, tuple) else (q, 4)
+        corps += champ(a, i, f"a{a['n']}:e{i}:q{qi}", t, l)
+    if corps:
+        corps = f'<div class="team-work"><p class="team-tag"><span>Notre travail d\'équipe</span> partagé et envoyé au formateur</p>{corps}</div>'
+    return corps + aide_html(w)
+
+
+def retenir_html(a):
+    pts = "".join(f"<li><strong>{esc(t)}.</strong> {esc(x)}</li>" for t, x in a["retenir"])
+    ver = "".join(f"<li>{esc(x)}</li>" for x in a["verifier"])
+    li = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{esc(t)}</a></li>' for t, u in a["liens_retenir"])
+    src = f'<h4>Sources</h4><ul class="small">{li}</ul>' if li else ""
+    return (f'<details class="retenir"><summary><span class="label">À retenir</span><strong>La fiche de l\'atelier {a["n"]}</strong><span class="small muted">À ouvrir après le bilan du formateur</span></summary>'
+            f'<div class="retenir-body"><ul>{pts}</ul><h4>À vérifier dans mon établissement</h4><ul class="checks">{ver}</ul>{src}</div></details>')
+
+
 def atelier_page(C, a, MALLETTE_BY_ATELIER):
     n = a["n"]
     NB = len(C.ATELIERS)
@@ -285,9 +344,16 @@ def atelier_page(C, a, MALLETTE_BY_ATELIER):
             for gi, g in enumerate(a["groupes"], 1):
                 links = "".join(f'<a class="chip-link" href="#a{n}-doc-{k}" data-open-doc>Doc. {k}</a>' for k in g["docs"])
                 qs = "".join(f"<li>{esc(q)}</li>" for q in g["questions"])
-                cards.append(f'<article class="mission"><header><span class="mission-no">{lab} {gi}</span><h4>{esc(g["nom"])}</h4><p class="mission-angle">{esc(g["angle"])}</p></header><ol>{qs}</ol><div class="mission-docs"><span class="label">Pistes dans le dossier</span>{links}</div></article>')
+                mode = (a["travail"].get(i) or {}).get("missions")
+                rep = ""
+                if mode == "une":
+                    rep = f'<details class="repondre"><summary>C\'est notre mission : répondre</summary>' + "".join(
+                        champ(a, i, f"a{n}:e{i}:m{gi}q{qi}", q, 3) for qi, q in enumerate(g["questions"], 1)) + "</details>"
+                elif mode == "toutes":
+                    rep = champ(a, i, f"a{n}:e{i}:m{gi}", "Notre réponse", 5)
+                cards.append(f'<article class="mission"><header><span class="mission-no">{lab} {gi}</span><h4>{esc(g["nom"])}</h4><p class="mission-angle">{esc(g["angle"])}</p></header><ol>{qs}</ol><div class="mission-docs"><span class="label">Pistes dans le dossier</span>{links}</div>{rep}</article>')
             mt = esc(p.get("mission_titre", "Les missions des groupes experts"))
-            parts.append(f'<div class="missions"><h3 class="label">{mt}</h3><div class="mission-grid">{"".join(cards)}</div><p class="small muted">Les pistes ne suffisent pas : tout le dossier est à votre disposition, et certains documents doivent être lus avec méfiance.</p></div>')
+            parts.append(f'<div class="missions"><h3 class="label">{mt}</h3><div class="mission-grid">{"".join(cards)}</div><p class="small muted">Les pistes ne suffisent pas : tout le dossier est à votre disposition.</p></div>')
         if p.get("dossier"):
             labf = next((q.get("mission_label") for q in a["phases"] if q.get("mission")), None) or "Groupe"
             filt = '<button type="button" class="filter is-on" data-filter="">Tout le dossier</button>' + "".join(
@@ -313,16 +379,6 @@ def atelier_page(C, a, MALLETTE_BY_ATELIER):
             parts.append(f'<div class="recall"><p class="label">Votre premier choix</p><blockquote data-recall-vote="a{n}:{p["rappel_vote"]}"><span class="muted">Aucun vote enregistré sur cet appareil.</span></blockquote></div>')
         if p.get("roles"):
             parts.append(f'<p class="roles"><span class="label">Rôles dans le groupe, à faire tourner à chaque atelier</span>Animateur · gardien du temps · rapporteur · <strong>avocat du diable</strong> : il défend la position inverse de celle du groupe.</p>')
-        if p.get("planner"):
-            mois = ["Septembre", "Octobre", "Novembre", "Décembre", "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Toute l'année"]
-            doms = ["Démocratie scolaire", "Équipe AED", "Suivi des élèves", "Prévention et pilotage"]
-            head = "".join(f"<th scope=\"col\">{esc(d)}</th>" for d in doms)
-            rows = "".join(
-                f'<tr><th scope="row">{esc(m)}</th>' + "".join(
-                    f'<td><textarea rows="2" aria-label="{esc(m)} · {esc(d)}" data-note="a{n}:cal:{mi}:{di}" data-label="Atelier {n} · Calendrier · {esc(m)} · {esc(d)}"></textarea></td>'
-                    for di, d in enumerate(doms, 1)) + "</tr>"
-                for mi, m in enumerate(mois, 1))
-            parts.append(f'<div class="planner"><p class="label">Mon calendrier annuel · enregistré au fur et à mesure</p><div class="tablewrap"><table class="planner-grid"><thead><tr><th></th>{head}</tr></thead><tbody>{rows}</tbody></table></div><p class="small muted">Pour chaque moment : quoi, qui pilote, avec qui, date au plus tard. Votre calendrier se retrouve dans « Mon carnet ».</p></div>')
         if p.get("positions"):
             pos = "".join(f'<div class="position pos-{j}"><h4>{esc(t)}</h4><p>{esc(x)}</p></div>' for j, (t, x) in enumerate(p["positions"], 1))
             parts.append(f'<div class="positions">{pos}</div>')
@@ -331,7 +387,7 @@ def atelier_page(C, a, MALLETTE_BY_ATELIER):
             prol = f'<p class="prolongement"><strong>Pour aller plus loin.</strong> {esc(a["prolongement"])}</p>' if a.get("prolongement") else ""
             parts.append(f'<div class="production-box"><p class="label">Production attendue</p><p class="production">{esc(a["production"])}</p><p class="label">Critères de réussite · cochez quand c\'est vérifié</p><ul class="criteria">{crit}</ul>{prol}</div>')
         if p.get("rappel"):
-            parts.append(f'<div class="recall"><p class="label">Ce que vous aviez écrit au début</p><blockquote data-recall="a{n}:t1"><span class="muted">Vous n\'aviez rien noté au temps 1 sur cet appareil.</span></blockquote></div>')
+            parts.append(f'<div class="recall"><p class="label">Ce que vous aviez écrit au début</p><blockquote data-recall="a{n}:t1"><span class="muted">Vous n\'aviez rien noté à l\'étape 1 sur cet appareil.</span></blockquote></div>')
         last = i == len(a["phases"])
         nxt = (f'<button class="btn" type="button" data-next="fin">J\'ai terminé : passer au bilan</button>' if last
                else f'<button class="btn" type="button" data-next="{i + 1}">J\'ai terminé : passer à l\'étape {i + 1}</button>')
@@ -340,7 +396,8 @@ def atelier_page(C, a, MALLETTE_BY_ATELIER):
   {f'<p class="fmt"><span>{esc(p["format"])}</span>{(" " + esc(C.FORMATS[p["format"]])) if p["format"] in C.FORMATS else ""}</p>' if p.get("format") else ""}
   <div class="consigne"><p>{esc(p['consigne'])}</p></div>
   {"".join(parts)}
-  <div class="note-zone"><label for="note-a{n}-t{i}">Mes notes · étape {i}</label>
+  {travail_html(a, i)}
+  <div class="note-zone"><label for="note-a{n}-t{i}">Mes notes personnelles · étape {i} <span class="prive">jamais envoyées</span></label>
   <textarea id="note-a{n}-t{i}" data-note="a{n}:t{i}" data-label="Atelier {n} · Étape {i} · {esc(p['titre'])}" rows="4" placeholder="Vos réponses, vos arguments, vos doutes. Aucune donnée réelle."></textarea></div>
   <div class="temps-foot">{nxt}</div>
 </section>""")
@@ -368,6 +425,7 @@ def atelier_page(C, a, MALLETTE_BY_ATELIER):
     <p class="label" id="sit-{n}">La situation</p>
     <div class="situation-txt">{a['situation'].strip()}</div>
   </section>
+  <section class="equipe" data-equipe aria-label="Notre équipe"></section>
   {kit_box(a)}
 
   <section class="brief">
@@ -379,7 +437,7 @@ def atelier_page(C, a, MALLETTE_BY_ATELIER):
   </section>
 
   <section class="howto">
-    <p><strong>Comment avancer ?</strong> Cet atelier a son propre déroulé : {esc(", ".join(a.get("moteur", [])).lower())}. Chaque étape ne s'ouvre que lorsque la précédente est terminée. Dans le dossier, tout n'est pas fiable, et une information nouvelle viendra bousculer vos conclusions. Les mots soulignés en pointillé sont expliqués au survol ou au toucher, et dans le <a href="lexique.html">lexique</a>.</p>
+    <p><strong>Comment avancer ?</strong> Cet atelier a son propre déroulé : {esc(", ".join(a.get("moteur", [])).lower())}. Chaque étape ne s'ouvre que lorsque la précédente est terminée. {"Dans le dossier, tout n&#39;est pas fiable, et une information nouvelle viendra bousculer vos conclusions. " if n == 1 else ""}Les mots soulignés en pointillé sont expliqués au survol ou au toucher, et dans le <a href="lexique.html">lexique</a>.</p>
     <div class="howto-actions"><button class="btn ghost small" type="button" data-reset>Recommencer l'atelier</button><button class="btn ghost small" type="button" data-print-revealed>Imprimer les documents ouverts</button><button class="btn ghost small" type="button" data-open-bilan>Bilan formateur 🔒</button><button class="btn ghost small" type="button" data-open-pistes>Propositions de réponse 🔒</button></div>
   </section>
 
@@ -388,15 +446,17 @@ def atelier_page(C, a, MALLETTE_BY_ATELIER):
 
   <section class="temps cloture" id="a{n}-fin" data-temps="fin" hidden>
     <header class="temps-head"><span class="temps-no">Bilan</span><h2>Mise en commun et apports</h2><span class="mod">Collectif · {C.BILAN_MIN} min</span></header>
+    <section class="rendre" data-rendre aria-label="Envoyer notre travail"></section>
     <div class="bilan-launch">
       <div><p class="label">Diaporama du formateur · protégé</p><p>Bilan dialogué : les groupes répondent d'abord, puis le formateur fait les apports, avec trois questions à la salle.</p></div>
       <button class="btn big" type="button" data-open-bilan>Ouvrir le bilan ▸</button>
     </div>
     <h3 class="label">Pour conclure, chacun pour soi</h3>
     <ol class="questions">{clot}</ol>
-    <div class="note-zone"><label for="note-a{n}-fin">Ce que je retiens de l'atelier {n}</label>
+    <div class="note-zone"><label for="note-a{n}-fin">Ce que je retiens de l'atelier {n} <span class="prive">jamais envoyé</span></label>
     <textarea id="note-a{n}-fin" data-note="a{n}:fin" data-label="Atelier {n} · Ce que je retiens" rows="5" placeholder="Le geste professionnel que je garde, l'idée qui m'a déplacé, ce que je vérifierai dans mon établissement."></textarea></div>
     <div class="pistes-launch"><div><p class="label">Propositions de réponse · protégé</p><p>Les pistes argumentées pour chaque étape, à relire après votre travail.</p></div><button class="btn" type="button" data-open-pistes>Voir les propositions de réponse 🔒</button></div>
+    {retenir_html(a)}
     <div class="refs"><h3 class="label">Textes de référence</h3><ul>{refs}</ul></div>
     <div class="actions">{ap}<a class="btn ghost" href="mallette.html#fiche-{MALLETTE_BY_ATELIER.get(n, 1)}">Compléter ma fiche de mallette</a></div>
   </section>

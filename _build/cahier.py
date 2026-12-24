@@ -523,10 +523,10 @@ def slides_flow(a):
 def bilan(a):
     _, fin = debuts(a)
     rows = [
-        ("JE POSE", [para(f"{hm(fin)} → {hm(fin + 7)} · Les trois questions de clôture, une à une, à toute la salle :"), *bullets(a["cloture"], num=True)]),
-        ("JE CONDUIS", [para(f"{hm(fin + 7)} → {hm(fin + 12)} · Le retour sur les pièges du dossier : faire nommer par la salle les documents qui pouvaient induire en erreur, puis confirmer avec le corrigé ci-après. Revenir sur les affiches et productions encore au mur.")]),
-        ("JE PROJETTE", [para(f"{hm(fin + 12)} → {hm(fin + 18)} · Le diaporama de bilan, depuis la fiche formateur en ligne de l'atelier :"), *slides_flow(a)]),
-        ("JE FAIS ÉCRIRE", [para(f"{hm(fin + 18)} → {hm(fin + C.BILAN_MIN)} · Dans « Mon carnet » ou le carnet PDF : « Ce que je retiens » et la fiche réflexe de l'atelier dans la mallette.")]),
+        ("JE POSE", [para(f"{hm(fin)} → {hm(fin + 10)} · Les trois questions de clôture, une à une, à toute la salle :"), *bullets(a["cloture"], num=True)]),
+        ("JE CONDUIS", [para(f"{hm(fin + 10)} → {hm(fin + 15)} · Le retour sur les pièges du dossier : faire nommer par la salle les documents qui pouvaient induire en erreur, puis confirmer avec le corrigé ci-après. Revenir sur les affiches et productions encore au mur.")]),
+        ("JE PROJETTE", [para(f"{hm(fin + 15)} → {hm(fin + 30)} · Le diaporama de bilan, depuis la fiche formateur en ligne de l'atelier :"), *slides_flow(a)]),
+        ("JE FAIS ÉCRIRE", [para(f"{hm(fin + 30)} → {hm(fin + C.BILAN_MIN)} · Dans « Mon carnet » ou le carnet PDF : « Ce que je retiens » et la fiche réflexe de l'atelier dans la mallette.")]),
     ]
     return [CondPageBreak(60 * mm), Paragraph("5. Le bilan", S["h2"]),
             bar("Bilan", f"{hm(fin)} → {hm(fin + C.BILAN_MIN)} · {C.BILAN_MIN} min · toute la salle"), Spacer(1, 2), action_table(rows)]
