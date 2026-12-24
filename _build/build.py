@@ -89,6 +89,7 @@ def page(rel, title, body, desc="", current="", formateur=False, extra_head=""):
         f'<a href="{up}{href}"{ARIA if href == current else ""}>{label}</a>'
         for href, label in NAV
     )
+    nav += f'<a class="nav-form" href="{up}formateur/index.html" data-acces="{up}formateur/index.html">Accès formateur</a>'
     robots = '<meta name="robots" content="noindex, nofollow">' if formateur else ""
     # mesure d'audience anonyme (Umami, sans cookies) : pages stagiaires seulement, jamais l'espace formateur
     mesure = "" if formateur else ('<script defer src="https://cloud.umami.is/script.js" '
@@ -99,7 +100,8 @@ def page(rel, title, body, desc="", current="", formateur=False, extra_head=""):
     if formateur:
         nav = (f'<a href="{up}formateur/index.html"{ARIA if current == "formateur" else ""}>Programme</a>'
                f'<a href="{up}formateur/administration.html"{ARIA if current == "admin" else ""}>Administration</a>'
-               f'<a href="{up}index.html">Vue stagiaire</a>')
+               f'<a href="{up}index.html">Vue stagiaire</a>'
+               f'<button class="nav-form" type="button" data-acces-fin="{up}index.html" hidden>Se déconnecter</button>')
     return f"""<!doctype html>
 <html lang="fr">
 <head>
@@ -555,6 +557,7 @@ def site_data_js():
         "mallette": [t for _, t, _ in MALLETTE],
         "approfondir": C.APPROFONDIR,
         "echelle": C.ECHELLE,
+        "acces": json.loads(AP.chiffrer("formateur")),   # sert à vérifier le mot de passe sans l'écrire
     }
     with open(os.path.join(ROOT, "assets", "data.js"), "w", encoding="utf-8") as f:
         f.write("window.CPE_DATA=" + re.sub(r" ([:;?!»])", "\u00a0\\1", json.dumps(data, ensure_ascii=False)) + ";\n")

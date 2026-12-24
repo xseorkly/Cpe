@@ -3,8 +3,9 @@
   "use strict";
   var zone = document.getElementById("admin"); if (!zone) return;
   var D = window.CPE_DATA, URL_ = ((window.CPE_CONFIG || {}).script || "").trim(), ACTIF = /^https?:\/\//.test(URL_);
-  var S = "cpe3-admin", mdp = null, L = null, at = 1, session = null, occupe = false;
-  try { mdp = sessionStorage.getItem(S); } catch (e) {}
+  var S = "cpe3-admin", mdp = null, L = null, at = 1, session = null, occupe = false, garde = false;
+  var essai = false;   // mot de passe de la formation tenté une fois, sans message en cas de refus
+  try { mdp = localStorage.getItem(S) || sessionStorage.getItem(S); if (!mdp && (mdp = localStorage.getItem("cpe3:formateur"))) essai = true; } catch (e) {}
   var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var STATUT = { "": "En cours", "a-lire": "À lire", lu: "Lu", "a-reprendre": "À reprendre", valide: "Validé" };
@@ -21,17 +22,18 @@
       zone.innerHTML = '<section class="block"><h2>L\'espace est prêt, il reste à le relier à votre Google Drive</h2><p>Tant que le script Google n\'est pas installé, les équipes téléchargent leur PDF mais rien n\'arrive ici.</p><ol><li>Installez le script fourni en suivant <a href="https://github.com/xseorkly/Cpe/blob/main/_build/script_google/INSTALLATION.md" target="_blank" rel="noopener">le mode d\'emploi pas à pas</a> (environ 10 minutes).</li><li>Collez son adresse dans le fichier <code>assets/config.js</code>.</li><li>Rechargez cette page.</li></ol></section>';
       return;
     }
-    zone.innerHTML = '<section class="block admin-login"><h2>Se connecter</h2><form><label for="adm">Mot de passe d\'administration</label><div class="lock-row"><input id="adm" type="password" autocomplete="current-password" required><button class="btn" type="submit">Ouvrir</button></div><p class="lock-err" role="alert"' + (msg ? "" : " hidden") + ">" + esc(msg) + '</p><p class="small muted">C\'est celui que vous avez choisi dans le script Google. Il est oublié à la fermeture de l\'onglet.</p></form></section>';
-    $("form", zone).addEventListener("submit", function (e) { e.preventDefault(); mdp = $("#adm").value; $("button", zone).disabled = true; charger(true); });
+    zone.innerHTML = '<section class="block admin-login"><h2>Se connecter</h2><form><label for="adm">Mot de passe d\'administration</label><div class="lock-row"><input id="adm" type="password" autocomplete="current-password" required><button class="btn" type="submit">Ouvrir</button></div><p class="lock-err" role="alert"' + (msg ? "" : " hidden") + ">" + esc(msg) + '</p><label class="adm-garde"><input type="checkbox" data-garde checked> Se souvenir de moi sur cet ordinateur</label><p class="small muted">C\'est celui que vous avez choisi dans le script Google.</p></form></section>';
+    $("form", zone).addEventListener("submit", function (e) { e.preventDefault(); mdp = $("#adm").value; garde = $("[data-garde]").checked; essai = false; $("button", zone).disabled = true; charger(true); });
   }
   function charger(premier) {
     if (occupe) return; occupe = true;
     return api("liste").then(function (r) {
-      try { sessionStorage.setItem(S, mdp); } catch (e) {}
+      essai = false; try { sessionStorage.setItem(S, mdp); if (garde) localStorage.setItem(S, mdp); } catch (e) {}
+      var fin = $("[data-acces-fin]"); if (fin) fin.hidden = false;
       L = r; if (session === null) session = r.config.session;
       rendu();
     }).catch(function (e) {
-      if (e.code === "mdp") { mdp = null; try { sessionStorage.removeItem(S); } catch (x) {} L = null; connexion(e.message); }
+      if (e.code === "mdp") { var muet = essai; essai = false; mdp = null; try { sessionStorage.removeItem(S); localStorage.removeItem(S); } catch (x) {} L = null; connexion(muet ? "" : e.message); }
       else if (premier || !L) connexion(lisible(e)); else info(lisible(e), true);
     }).finally(function () { occupe = false; });
   }
@@ -91,7 +93,7 @@
   function brancher() {
     $("[data-session]").addEventListener("change", function (e) { session = e.target.value; forcer(); });
     $("[data-maj]").addEventListener("click", function () { info("Actualisation…"); charger(); });
-    $("[data-sortir]").addEventListener("click", function () { mdp = null; L = null; session = null; try { sessionStorage.removeItem(S); } catch (e) {} connexion(); });
+    $("[data-sortir]").addEventListener("click", function () { mdp = null; L = null; session = null; try { sessionStorage.removeItem(S); localStorage.removeItem(S); } catch (e) {} connexion(); });
     $$("[data-at]").forEach(function (b) { b.addEventListener("click", function () { at = parseInt(b.dataset.at, 10); forcer(); }); });
     $("[data-projeter]").addEventListener("click", projeter);
     $("[data-pdf-tous]").addEventListener("click", function (e) { ouvrirPdf(window.CPE_PDF.atelier(A(), avecReponses(), session), "atelier-" + at + "-toutes-les-equipes.pdf", e.currentTarget); });

@@ -371,7 +371,7 @@
       var date = new Date().toISOString().slice(0, 10);
       if (b.dataset.export === "json") {
         var o = { format: "cpe3", exporte: date, donnees: {} };
-        allKeys().forEach(function (k) { o.donnees[k] = get(k); });
+        allKeys().forEach(function (k) { if (k !== "formateur") o.donnees[k] = get(k); });
         download("carnet-cpe-" + date + ".json", JSON.stringify(o, null, 2), "application/json");
         return;
       }
@@ -406,5 +406,37 @@
   var wipe = $("[data-wipe]");
   if (wipe) wipe.addEventListener("click", function () {
     confirmTwice(wipe, "Confirmer l'effacement définitif", function () { allKeys().forEach(del); location.reload(); });
+  });
+
+  /* ---------- Accès formateur : le mot de passe se saisit une fois par ordinateur ---------- */
+  var norme = function (p) { return String(p || "").replace(/\s+/g, "").toUpperCase(); };
+  function verifier(pwd) {
+    if (!window.crypto || !crypto.subtle) return Promise.reject(new Error("crypto"));
+    var b = function (x) { return Uint8Array.from(atob(x), function (c) { return c.charCodeAt(0); }); }, d = D.acces;
+    return crypto.subtle.importKey("raw", new TextEncoder().encode(pwd), "PBKDF2", false, ["deriveKey"])
+      .then(function (k) { return crypto.subtle.deriveKey({ name: "PBKDF2", salt: b(d.s), iterations: 200000, hash: "SHA-256" }, k, { name: "AES-GCM", length: 256 }, false, ["decrypt"]); })
+      .then(function (k) { return crypto.subtle.decrypt({ name: "AES-GCM", iv: b(d.iv) }, k, b(d.ct)); });
+  }
+  $$("[data-acces]").forEach(function (l) {
+    if (get("formateur")) l.textContent = "Espace formateur";
+    l.addEventListener("click", function (e) {
+      if (get("formateur")) return;   // déjà identifié sur cet ordinateur
+      e.preventDefault();
+      var m = document.createElement("dialog"); m.className = "acces"; m.setAttribute("aria-label", "Accès formateur");
+      m.innerHTML = '<form><h2>Accès formateur</h2><label for="acces-mdp">Mot de passe de la formation</label><input id="acces-mdp" type="password" autocomplete="current-password" required><p class="lock-err" role="alert" hidden></p><p class="small muted">À saisir une seule fois : cet ordinateur s\'en souviendra. Sur un ordinateur partagé, cliquez sur « Se déconnecter » en partant.</p><div class="actions"><button class="btn" type="submit">Entrer</button><button class="btn ghost" type="button" data-non>Annuler</button></div></form>';
+      document.body.appendChild(m); m.showModal();
+      $("[data-non]", m).addEventListener("click", function () { m.close(); });
+      m.addEventListener("close", function () { m.remove(); });
+      $("form", m).addEventListener("submit", function (ev) {
+        ev.preventDefault(); var p = norme($("input", m).value), err = $(".lock-err", m), b = $("[type=submit]", m); err.hidden = true; b.disabled = true;
+        verifier(p).then(function () { set("formateur", p); location.href = l.dataset.acces; })
+          .catch(function (x) { b.disabled = false; err.hidden = false; err.textContent = x && x.message === "crypto" ? "Ouvrez le site en ligne (https) pour vous identifier." : "Mot de passe incorrect."; $("input", m).select(); });
+      });
+    });
+  });
+  $$("[data-acces-fin]").forEach(function (b) {
+    var admin = false; try { admin = !!localStorage.getItem("cpe3-admin"); } catch (e) {}
+    b.hidden = !(get("formateur") || admin);
+    b.addEventListener("click", function () { del("formateur"); try { localStorage.removeItem("cpe3-admin"); sessionStorage.removeItem("cpe3-admin"); } catch (e) {} location.href = b.dataset.accesFin; });
   });
 })();
