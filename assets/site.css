@@ -585,3 +585,45 @@ dialog.proj[open]{display:flex;flex-direction:column}
   .planner-grid td::before{content:attr(data-col);display:block;font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:2px}
   .planner-grid textarea{min-height:44px;font-size:1rem}
 }
+
+/* ---------- Cartes à placer sur une frise ---------- */
+.frise{margin:0 0 20px}
+.fr-tete{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between}
+.fr-tete .label{margin:0 0 .3em}
+.frise ul{list-style:none;margin:0;padding:0}
+.frise li{margin:0}
+.fr-deck{border:2px dashed var(--line);border-radius:var(--radius-s);padding:12px 14px;margin:0 0 14px;background:var(--paper)}
+.fr-deck ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.fr-deck h4,.fr-case h4{font:700 .84rem/1.3 var(--sans);margin:0 0 8px}
+.fr-deck li{display:grid}
+.crt{display:block;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:9px 11px;font:500 .9rem/1.3 var(--sans);box-shadow:var(--shadow);overflow-wrap:anywhere}
+button.crt{cursor:grab}
+button.crt:hover{border-color:var(--accent)}
+.crt strong{display:block;font-weight:650}
+.crt span{display:block;color:var(--muted);font-size:.8rem;margin-top:3px}
+.crt em{display:inline-block;font:600 .72rem/1 var(--sans);background:var(--warn-soft);color:var(--warn);border-radius:99px;padding:4px 8px;margin-top:6px}
+.crt.on,.crt:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.fr-cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.fr-case{border:1px solid var(--line);border-radius:var(--radius-s);background:var(--surface-2);padding:10px;min-height:84px}
+.fr-case ul{display:grid;gap:7px}
+.fr-case .crt{font-size:.84rem;padding:7px 9px}
+.fr-case.jamais{border-color:var(--danger)}
+.fr-case.jamais h4{color:var(--danger)}
+.glisse [data-case]{border-style:dashed;border-color:var(--accent)}
+.vise{background:var(--accent-soft)}
+.fr-choix{position:sticky;bottom:10px;z-index:15;background:var(--surface);border:2px solid var(--accent);border-radius:var(--radius);box-shadow:0 8px 30px rgba(0,0,0,.22);padding:14px 16px;margin:0 0 14px}
+.fr-choix p{margin:0 0 8px}
+.fr-puces,.fr-act{display:flex;flex-wrap:wrap;gap:7px}
+.fr-act{margin-top:10px}
+.fr-puces button{font:600 .86rem/1 var(--sans);color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:99px;padding:10px 13px;cursor:pointer}
+.fr-puces button.on{background:var(--ink);color:var(--paper)}
+.frise[data-lecture]{border-bottom:1px solid var(--line);padding-bottom:14px}
+.frise[data-lecture] .fr-case{min-height:0}
+@media (max-width:640px){.fr-deck ul,.fr-cases{grid-template-columns:1fr}.fr-case{min-height:0}.fr-deck span{display:none}}
+@media print{.fr-choix{display:none}}
+
+/* ---------- Volets de l'enquête : répartition libre ---------- */
+.partage{background:var(--ok-soft);border-radius:var(--radius-s);padding:10px 14px;margin:0 0 14px;font-size:.95rem}
+.qui{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;font-size:.88rem}
+.qui span{font-weight:600}
+.qui select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-width:0;max-width:100%}

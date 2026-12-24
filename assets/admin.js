@@ -46,13 +46,7 @@
   function nomEq(e) { return window.CPE_PDF.noms(e) + " — " + e.etab; }
   function avecReponses() { return equipes().map(function (e, i) { var t = travail(e.code); return { e: e, t: t, val: val(t), nom: nomEq(e), num: i + 1 }; }).filter(function (x) { return x.t && Object.keys(x.t.champs).some(function (k) { return x.t.champs[k].v; }); }); }
   function avancement(t) {
-    // une mission au choix compte pour une question
-    var fait = 0, tot = 0, mis = {}; A().travaux.forEach(function (q) {
-      var ok = !!window.CPE_PDF.reponse(q, val(t)).length;
-      if (q.m && /q\d$/.test(q.k)) { mis[q.e] = mis[q.e] || ok; return; } tot++; if (ok) fait++;
-    });
-    Object.keys(mis).forEach(function (k) { tot++; if (mis[k]) fait++; });
-    return [fait, tot];
+    var T = A().travaux; return [T.filter(function (q) { return window.CPE_PDF.reponse(q, val(t)).length; }).length, T.length];
   }
 
   /* ---------- Écran principal ---------- */
@@ -124,7 +118,7 @@
     var voir = function () {
       var q = Q[i], c = R.map(function (x) { return { x: x, r: window.CPE_PDF.reponse(q, x.val) }; }).filter(function (o) { return o.r.length; });
       $("[data-cpt]", d).textContent = "Atelier " + at + " · question " + (i + 1) + " / " + Q.length;
-      corps.innerHTML = '<p class="slide-kicker">Étape ' + q.e + " · " + esc(q.et) + (q.m && q.mt ? " · " + esc(q.mt) : "") + "</p><h2>" + esc(q.q) + "</h2>" + (q.d ? '<p class="proj-sous">' + q.d.map(esc).join(" · ") + "</p>" : "") + '<div class="proj-grille n' + Math.min(3, c.length) + '" style="font-size:' + taille + 'rem">' + c.map(function (o) { return "<article><h3>" + (cache ? "Équipe " + o.x.num : esc(o.x.nom)) + "</h3>" + o.r.map(function (b) { return "<p>" + (b[0] ? "<strong>" + esc(b[0]) + "</strong><br>" : "") + esc(b[1]).replace(/\n/g, "<br>") + "</p>"; }).join("") + "</article>"; }).join("") + "</div>";
+      corps.innerHTML = '<p class="slide-kicker">Étape ' + q.e + " · " + esc(q.et) + "</p><h2>" + esc(q.q) + "</h2>" + (q.d ? '<p class="proj-sous">' + q.d.map(esc).join(" · ") + "</p>" : "") + '<div class="proj-grille n' + Math.min(3, c.length) + '" style="font-size:' + taille + 'rem">' + c.map(function (o) { return "<article><h3>" + (cache ? "Équipe " + o.x.num : esc(o.x.nom)) + "</h3>" + o.r.map(function (b) { return "<p>" + (b[0] ? "<strong>" + esc(b[0]) + "</strong><br>" : "") + esc(b[1]).replace(/\n/g, "<br>") + "</p>"; }).join("") + "</article>"; }).join("") + "</div>";
       corps.scrollTop = 0; $("[data-av]", d).disabled = i === 0; $("[data-ap]", d).disabled = i === Q.length - 1;
     };
     var va = function (k) { var j = Math.max(0, Math.min(Q.length - 1, i + k)); if (j !== i) { i = j; voir(); } };

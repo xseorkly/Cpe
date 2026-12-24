@@ -109,20 +109,20 @@ ATELIER_ANNEE = dict(
 <li><strong>Le directeur de l'école primaire voisine :</strong> « Pour les futurs 6e, nous aimerions une visite en mai. »</li>
 </ul>"""),
         dict(titre="Douze moments forts d'une année de CPE", type="Outil", groupe=4, html="""
-<table><thead><tr><th>Moment</th><th>Traces et indicateurs</th></tr></thead><tbody>
-<tr><td>Rentrée et accueil</td><td>Absences des quinze premiers jours, diffusion du règlement, plannings AED</td></tr>
-<tr><td>Élections des délégués, CVC et CVL</td><td>Taux de participation, procès-verbaux, affichage</td></tr>
-<tr><td>Formation des délégués</td><td>Programme, émargements, évaluation</td></tr>
-<tr><td>Semaine de la démocratie scolaire</td><td>Ateliers, fréquentation, productions</td></tr>
-<tr><td>Prévention et pHARe</td><td>Signalements, délais de traitement, actions</td></tr>
-<tr><td>Exercices de sécurité</td><td>Temps d'évacuation, rapports, ajustements</td></tr>
-<tr><td>Conseils de classe et suivis</td><td>Décisions, dispositifs d'aide, assiduité</td></tr>
-<tr><td>Parcours Avenir et orientation</td><td>Stages, entretiens, vœux</td></tr>
-<tr><td>Santé et prévention des conduites à risque</td><td>Séances, incidents, récidives</td></tr>
-<tr><td>Bilans de la vie scolaire</td><td>Tableaux de bord, décisions prises</td></tr>
-<tr><td>Organisation et management des AED</td><td>Plannings, fiches de poste, réunions, formations</td></tr>
-<tr><td>Portes ouvertes, inscriptions, examens</td><td>Dossiers, incidents, retours des familles</td></tr>
-</tbody></table>
+<div class="cards">
+<div class="card"><h4>Rentrée et accueil</h4><p>Absences des quinze premiers jours, diffusion du règlement, plannings AED</p></div>
+<div class="card"><h4>Élections des délégués, CVC et CVL</h4><p>Taux de participation, procès-verbaux, affichage</p></div>
+<div class="card"><h4>Formation des délégués</h4><p>Programme, émargements, évaluation</p></div>
+<div class="card"><h4>Semaine de la démocratie scolaire</h4><p>Ateliers, fréquentation, productions</p></div>
+<div class="card"><h4>Prévention et pHARe</h4><p>Signalements, délais de traitement, actions</p></div>
+<div class="card"><h4>Exercices de sécurité</h4><p>Temps d'évacuation, rapports, ajustements</p></div>
+<div class="card"><h4>Conseils de classe et suivis</h4><p>Décisions, dispositifs d'aide, assiduité</p></div>
+<div class="card"><h4>Parcours Avenir et orientation</h4><p>Stages, entretiens, vœux</p></div>
+<div class="card"><h4>Santé et prévention des conduites à risque</h4><p>Séances, incidents, récidives</p></div>
+<div class="card"><h4>Bilans de la vie scolaire</h4><p>Tableaux de bord, décisions prises</p></div>
+<div class="card"><h4>Organisation et management des AED</h4><p>Plannings, fiches de poste, réunions, formations</p></div>
+<div class="card"><h4>Portes ouvertes, inscriptions, examens</h4><p>Dossiers, incidents, retours des familles</p></div>
+</div>
 <p class="note">D'après les cartes « Une année de CPE ». À vous de placer chaque moment sur l'année.</p>"""),
         dict(titre="Le calendrier à compléter", type="Outil", groupe=4, html="""
 <table class="blank"><thead><tr><th>Mois</th><th>Démocratie scolaire</th><th>Équipe AED</th><th>Suivi des élèves</th><th>Prévention et pilotage</th></tr></thead><tbody>

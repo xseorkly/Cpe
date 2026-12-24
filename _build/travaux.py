@@ -3,8 +3,9 @@
 
 Pour chaque atelier (clé = titre) :
 - etapes : numéro d'étape -> dict
+    cartes  : cartes à placer sur une frise (document source, cases, hésitation possible)
     q       : questions auxquelles l'équipe répond (texte ou (texte, lignes))
-    missions: "une" (l'équipe choisit sa mission) ou "toutes" (elle passe par toutes)
+    missions: True si l'équipe traite les volets du dossier (une réponse par volet, répartition libre)
     grille  : tableau à remplir (id, titre, colonnes, lignes, sens de lecture du PDF)
     aide    : trois coups de pouce (où chercher, comment faire, une amorce)
   Une étape absente de ce dictionnaire est personnelle : rien n'est envoyé.
@@ -24,7 +25,7 @@ T = {}
 
 T["Découvrir mon métier de CPE"] = dict(
     etapes={
-        2: dict(missions="une",
+        2: dict(missions=True,
                 q=["Les douze messages, rangés sous quatre verbes : je décide, je conseille, je coopère, je signale.",
                    "Les lignes de la fiche de poste à faire réviser, et la raison."],
                 aide=("Regardez d'abord la date et l'auteur de chaque texte (documents 3, 4 et 10). Comparez ensuite la fiche de poste (6) au tableau « Qui décide quoi » (7).",
@@ -53,10 +54,12 @@ T["Découvrir mon métier de CPE"] = dict(
 
 T["Construire mon année de CPE"] = dict(
     etapes={
-        1: dict(q=["Les trois cartes sur lesquelles l'équipe a hésité, et pourquoi."],
+        1: dict(cartes=dict(doc=8, titre="Notre frise de l'année", deck="Les douze cartes « moments forts »", cases=MOIS, hesite=True,
+                            note="Placez chaque carte au mois où le moment commence. « Toute l'année » : seulement s'il ne s'arrête jamais."),
+                q=["Les trois cartes sur lesquelles l'équipe a hésité, et pourquoi."],
                 aide=("Cherchez les cartes qui dépendent d'une autre : on ne forme pas des délégués qui ne sont pas élus.",
                       "Placez d'abord ce qui a une date imposée, puis ce qui doit venir avant.", None)),
-        2: dict(missions="une",
+        2: dict(missions=True, rappel_cartes=1,
                 grille=dict(id="cal", titre="Notre calendrier annuel", cols=DOMAINES, rows=MOIS, sens="col",
                             note="Pour chaque moment : quoi, qui pilote, avec qui, date au plus tard."),
                 aide=("Croisez toujours deux documents : les repères nationaux (3) et le calendrier du lycée Horizon (4).",
@@ -87,9 +90,9 @@ T["Construire mon année de CPE"] = dict(
 
 T["Animer et accompagner l'équipe AED"] = dict(
     etapes={
-        2: dict(missions="toutes",
+        2: dict(missions=True,
                 aide=("Sur le cadre, comparez le type de contrat d'Elsa (4) et le public visé par la circulaire (3). Sur les écrits, lisez les documents 6 et 7 ensemble.",
-                      "À chaque station, écrivez trois lignes : ce que l'on sait, ce qui pose problème, ce que nous proposons.",
+                      "Pour chaque volet, écrivez trois lignes : ce que l'on sait, ce qui pose problème, ce que nous proposons.",
                       "« Ce document concerne les AED qui… Or Elsa… Donc la réponse doit venir de… »")),
         3: dict(q=["Une réplique qui a ouvert l'échange avec Antoine, une réplique qui l'a fermé."],
                 aide=("Appuyez-vous sur la fiche DESC (document 13).",
@@ -100,11 +103,11 @@ T["Animer et accompagner l'équipe AED"] = dict(
                       "Annoncez au début les deux décisions attendues, puis reformulez chacune avant de passer à la suite.",
                       "« Si je résume, à partir de lundi, … fera… et nous vérifierons le… »")),
         5: dict(q=["À propos de l'élève et de sa famille : ce que nous répondons.", "À propos de l'équipe : ce que nous faisons.", "À la direction : ce que nous lui disons et lui demandons."],
-                aide=("Relisez le document 11, puis ce que vous aviez trouvé à la station « Les écrits ».",
+                aide=("Relisez le document 11, puis ce que vous aviez trouvé dans le volet « Les écrits ».",
                       "Dites ce que vous saviez, depuis quand, et ce que vous avez fait. Ne minimisez pas.",
                       "« J'ai appris l'existence de ce groupe le… J'aurais dû… Voici ce que je propose dès aujourd'hui : … »")),
         6: dict(q=[("La charte de transmissions : au moins cinq règles vérifiables, et la date du bilan.", 10)],
-                aide=("Reprenez une règle par station : le cadre, les écrits, les personnes, la réunion.",
+                aide=("Reprenez une règle par volet : le cadre, les écrits, les personnes, la réunion.",
                       "Une règle vérifiable répond à cinq questions : qui, fait quoi, avec quel outil, avant quand, contrôlé comment ?",
                       "« Avant de quitter son poste, chaque AED écrit dans le cahier… Le CPE le lit chaque jour à… »")),
     },
@@ -122,7 +125,7 @@ T["Animer et accompagner l'équipe AED"] = dict(
 
 T["Organiser et piloter la vie scolaire"] = dict(
     etapes={
-        2: dict(missions="toutes",
+        2: dict(missions=True,
                 q=[("Le mur des preuves : chaque piège trouvé, avec le calcul ou le document qui le démontre.", 8)],
                 aide=("Mettez côte à côte le tableau de chiffres (3), le calendrier (4) et la note du référent numérique (5).",
                       "Avant de comparer deux semaines, demandez-vous par quoi il faut diviser, et si toutes les données ont été saisies.",
@@ -156,8 +159,8 @@ T["Organiser et piloter la vie scolaire"] = dict(
 
 T["Comprendre les adolescents"] = dict(
     etapes={
-        2: dict(missions="une",
-                q=["Ce qui contredit le regard de votre adulte, et que vous devez dire honnêtement."],
+        2: dict(missions=True,
+                q=["Ce qui contredit chacun des quatre regards, et qu'il faut dire honnêtement."],
                 aide=("Partez toujours des fiches d'incident (2) et du relevé (3) : ce sont les seuls faits datés.",
                       "Triez en trois colonnes. Fait : on peut le filmer. Interprétation : on l'explique. Jugement : on qualifie la personne.",
                       "Exemple : « insolent » est un jugement ; « a dit “ça sert à rien” et a posé son stylo » est un fait.")),
@@ -189,7 +192,7 @@ T["Comprendre les adolescents"] = dict(
 
 T["Accompagner un élève et sa famille"] = dict(
     etapes={
-        2: dict(missions="toutes",
+        2: dict(missions=True,
                 aide=("Placez le relevé (1) à côté de la garde alternée : regardez semaine par semaine.",
                       "À chaque pièce, écrivez ce qu'elle apporte, ce qu'elle n'explique pas, puis déplacez votre curseur.",
                       "« Cette pièce explique… mais pas… Notre curseur passe de … à … parce que… »")),
@@ -220,11 +223,14 @@ T["Accompagner un élève et sa famille"] = dict(
 
 T["Gérer un incident et protéger les élèves"] = dict(
     etapes={
-        1: dict(q=["L'ordre de vos cartes, de 8 h 05 à 9 h 05.", "Les cartes que vous ne feriez jamais, et pourquoi."],
+        1: dict(cartes=dict(doc=11, titre="Notre première heure", deck="Les douze cartes", hesite=True,
+                            cases=["8 h 05", "8 h 15", "8 h 25", "8 h 35", "8 h 45", "8 h 55", "À ne jamais faire"],
+                            note="Placez chaque carte à l'heure où vous commencez l'action."),
+                q=["Pourquoi commencer par ces cartes ?", "Les cartes que vous ne feriez jamais : expliquez."],
                 aide=("Séparez les cartes en trois tas : protéger, établir les faits, communiquer.",
                       "Demandez-vous, pour chaque carte : que se passe-t-il si je la fais trop tard ?", None)),
-        2: dict(missions="toutes",
-                aide=("À la table « protection », vérifiez à quel pays s'applique chaque document (7 et 8).",
+        2: dict(missions=True,
+                aide=("Dans le volet « protection », vérifiez à quel pays s'applique chaque document (7 et 8).",
                       "Pour chaque question : la règle, sa source, puis ce qu'elle change pour Inès et pour Yanis.",
                       "« D'après le document …, seul … peut décider de… Dans notre cas, cela signifie que… »")),
         3: dict(q=["Yanis : auteur, victime, ou les deux ? Appuyez-vous sur ses mots.", "Ce que cela change pour la suite."],
@@ -235,7 +241,7 @@ T["Gérer un incident et protéger les élèves"] = dict(
                       "Une mesure éducative dit ce que l'élève fait, avec qui, pendant combien de temps, et ce qu'il répare.",
                       "« La commission propose que Yanis… accompagné par… jusqu'au… »")),
         5: dict(q=["L'arbre de l'incident et l'arbre de la protection, en quelques étapes chacun. Où est le point de bascule ?", ("La proposition écrite à la proviseure, communication comprise.", 12)],
-                aide=("Vos quatre tables fournissent les branches : droit, harcèlement, protection, communication.",
+                aide=("Vos quatre volets fournissent les branches : droit, harcèlement, protection, communication.",
                       "Un arbre à compléter : « Un élève est-il en danger ? » Oui : … Non : « Les faits sont-ils établis ? » Oui : … Non : …",
                       "« 1. Protéger : … 2. Établir les faits : … 3. Décider (vous seule) : … 4. Communiquer : … »")),
     },
@@ -254,12 +260,12 @@ T["Gérer un incident et protéger les élèves"] = dict(
 
 T["Faire vivre la démocratie scolaire"] = dict(
     etapes={
-        2: dict(missions="une",
+        2: dict(missions=True,
                 q=["Votre phrase choc, votre chiffre et votre question à la direction."],
                 aide=("Vérifiez combien d'élèves ont répondu, parmi combien, et par quel canal (documents 5 et 6).",
                       "Pour un résultat, dites toujours : combien de réponses, sur combien d'élèves, recueillies comment.",
                       "« … élèves sur … ont répondu, tous issus de… On peut donc dire que… mais pas que… »")),
-        3: dict(q=["Votre question réécrite, avec ses réponses possibles.", "Votre mode de diffusion : qui, comment, jusqu'à quand.", "Les biais trouvés par l'autre groupe, et vos corrections."],
+        3: dict(q=["Votre question réécrite, avec ses réponses possibles.", "Votre mode de diffusion : qui, comment, jusqu'à quand.", "Les biais trouvés par l'autre équipe, et vos corrections."],
                 aide=("Reprenez la question des élus et entourez chaque mot qui pousse vers une réponse.",
                       "Contrôlez cinq points : mots neutres, une seule idée, choix équilibrés, « sans avis » possible, tous les niveaux touchés.",
                       "« Parmi ces usages, lequel vous serait le plus utile ? » plutôt que « Voulez-vous enfin… ? »")),
@@ -331,6 +337,18 @@ def appliquer(ateliers):
         a["slides"] = sl[:-1] + t["slides"] + sl[-1:]
 
 
+def cartes(a, doc):
+    """Titre et précision de chaque carte, lus dans le document imprimable."""
+    import html as _h
+    import re as _r
+    out = []
+    for c in _r.findall(r'<div class="card">(.*?)</div>', a["docs"][doc - 1]["html"], _r.S):
+        h = _r.search(r"<h4>(.*?)</h4>", c, _r.S)
+        t, d = (h.group(1), _r.sub(r"<[^>]+>", "", c[h.end():])) if h else (_r.sub(r"^\d+ · ", "", c), "")
+        out.append([_h.unescape(t.strip()), _h.unescape(d.strip())])
+    return out
+
+
 def questions(a):
     """Liste ordonnée des champs d'équipe (page, PDF, administration)."""
     out = []
@@ -339,12 +357,10 @@ def questions(a):
         if not w:
             continue
         base = dict(e=i, et=p["titre"])
-        mode = w.get("missions")
-        if mode == "une":
-            for gi, g in enumerate(a["groupes"], 1):
-                for qi, q in enumerate(g["questions"], 1):
-                    out.append(dict(base, k=f"a{a['n']}:e{i}:m{gi}q{qi}", q=q, m=gi, mt=g["nom"]))
-        elif mode == "toutes":
+        ct = w.get("cartes")
+        if ct:
+            out.append(dict(base, k=f"a{a['n']}:e{i}:c", q=ct["titre"], cartes=cartes(a, ct["doc"]), cases=ct["cases"], deck=ct["deck"], note=ct["note"], hesite=ct.get("hesite", False)))
+        if w.get("missions"):
             for gi, g in enumerate(a["groupes"], 1):
                 out.append(dict(base, k=f"a{a['n']}:e{i}:m{gi}", q=g["nom"] + " · " + g["angle"], d=g["questions"]))
         g = w.get("grille")

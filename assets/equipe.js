@@ -28,9 +28,11 @@
   /* ---------- Partage ---------- */
   function dirty(n) { return cles("dirty:a" + n + ":").map(function (k) { return k.slice(6); }); }
   function marquerTout() { cles("note:").forEach(function (k) { if (estEquipe(k)) { del("rev:" + k.slice(5)); set("dirty:" + k.slice(5), "1"); } }); }
-  function vider() { cles("note:").filter(estEquipe).forEach(del); ["dirty:", "rev:", "envoi:"].forEach(function (p) { cles(p).forEach(del); }); champs.forEach(function (t) { t.value = ""; }); vue = {}; }
+  function vider() { cles("note:").filter(estEquipe).forEach(del); ["dirty:", "rev:", "envoi:"].forEach(function (p) { cles(p).forEach(del); }); champs.forEach(function (t) { t.value = ""; }); vue = {}; frises(); }
   function changements(n) { return dirty(n).map(function (k) { return { k: k, v: get("note:" + k) || "", r: parseInt(get("rev:" + k) || "0", 10) }; }); }
+  var estCarte = function (k) { return /:(c|m)\d+w?$/.test(k) && !/:m\d+$/.test(k); };   // cartes et répartition : une seule valeur, pas de fusion
   function ecran(k, v) {
+    if (estCarte(k)) { frises(); return; }
     var t = champs.filter(function (x) { return x.dataset.note === k; })[0]; if (!t || t.value === v) return;
     var a = t.selectionStart, b = t.selectionEnd, foc = document.activeElement === t; t.value = v; if (foc) t.setSelectionRange(Math.min(a, v.length), Math.min(b, v.length));
   }
@@ -38,6 +40,9 @@
     var env = {}; envoyes.forEach(function (c) { env[c.k] = c.v; });
     Object.keys(r.champs).forEach(function (k) {
       var s = r.champs[k], local = get("note:" + k) || "", sale = get("dirty:" + k);
+      if (r.conflits[k] && estCarte(k)) {   // carte déplacée par deux appareils : la dernière position enregistrée l'emporte
+        set("rev:" + k, String(s.r)); del("dirty:" + k); if (s.v) set("note:" + k, s.v); else del("note:" + k); frises(); return;
+      }
       if (r.conflits[k]) {   // un coéquipier a écrit entre-temps : on garde les deux versions
         var v = !local || s.v.indexOf(local) > -1 ? s.v : local.indexOf(s.v) > -1 ? local : s.v + "\n\n[Autre version, à fusionner]\n" + local;
         set("rev:" + k, String(s.r)); if (v) set("note:" + k, v); ecran(k, v);
@@ -88,6 +93,60 @@
     t.addEventListener("input", function () { set("dirty:" + t.dataset.note, "1"); clearTimeout(minuteur); minuteur = setTimeout(synchro, 3000); controles(); });
   });
 
+  /* ---------- Cartes à placer sur une frise ---------- */
+  var choisie = null;   // [question, numéro de carte]
+  function poser(q, i, c, h) {
+    var k = q.k + i, v = c ? c + (h ? "!" : "") : "";
+    if (v) set("note:" + k, v); else del("note:" + k);
+    set("dirty:" + k, "1"); clearTimeout(minuteur); minuteur = setTimeout(synchro, 2000); frises(); envoi();
+  }
+  function place(q, i) { var x = /^(\d+)(!?)$/.exec(get("note:" + q.k + i) || ""); return x ? { c: +x[1], h: !!x[2] } : { c: 0, h: false }; }
+  function repartition() {
+    var noms = eq ? eq.membres.map(function (m) { return m.prenom; }) : [];
+    $$("select[data-qui]").forEach(function (s) {
+      var v = get("note:" + s.dataset.qui) || "", o = ["Toute l'équipe"].concat(noms.length > 1 ? noms : []); if (v && o.indexOf(v) < 0) o.push(v);
+      s.innerHTML = '<option value="">À décider</option>' + o.map(function (x) { return "<option>" + esc(x) + "</option>"; }).join(""); s.value = v;
+      if (!s.dataset.pret) { s.dataset.pret = "1"; s.addEventListener("change", function () { var k = s.dataset.qui; if (s.value) set("note:" + k, s.value); else del("note:" + k); set("dirty:" + k, "1"); clearTimeout(minuteur); minuteur = setTimeout(synchro, 1500); }); }
+    });
+  }
+  function frises() {
+    repartition(); if ($(".frise.glisse")) return;   // ne rien redessiner pendant un glisser-déposer
+    $$("[data-cartes]").forEach(function (z) {
+      var q = A.travaux.filter(function (x) { return x.k === z.dataset.cartes; })[0]; if (!q) return;
+      var lect = z.hasAttribute("data-lecture"), sel = !lect && choisie && choisie[0] === q.k ? choisie[1] : 0, n = q.cartes.length;
+      var foc = z.contains(document.activeElement) && document.activeElement.dataset.f;
+      var carte = function (i) {
+        var p = place(q, i), c = q.cartes[i - 1], corps = "<strong>" + esc(c[0]) + "</strong>" + (c[1] && !lect && !p.c ? "<span>" + esc(c[1]) + "</span>" : "") + (p.h ? "<em>On hésite</em>" : "");
+        return lect ? '<li class="crt">' + corps + "</li>" : '<li><div role="button" tabindex="0" class="crt' + (sel === i ? " on" : "") + '" draggable="true" data-carte="' + i + '" data-f="c' + i + '" aria-pressed="' + (sel === i) + '">' + corps + "</div></li>";
+      };
+      var liste = function (cs) { var h = ""; for (var i = 1; i <= n; i++) if (place(q, i).c === cs) h += carte(i); return h; };
+      var reste = 0, hes = 0; for (var i = 1; i <= n; i++) { if (!place(q, i).c) reste++; if (place(q, i).h) hes++; }
+      if (lect && reste === n) { z.innerHTML = '<p class="small muted">Vos cartes de l\'étape 1 apparaîtront ici une fois placées.</p>'; return; }
+      z.innerHTML = '<div class="fr-tete"><p class="label">' + esc(q.q) + "</p>" + (lect ? "" : '<span class="small muted" aria-live="polite">' + (n - reste) + " / " + n + " placées" + (hes ? " · " + hes + (hes > 1 ? " hésitations" : " hésitation") : "") + "</span>") + "</div>" +
+        (lect ? '<p class="small muted">Vos cartes de l\'étape 1 : corrigez votre ligne dans le calendrier ci-dessous.</p>' :
+          '<p class="small muted">' + esc(q.note) + ' Touchez une carte puis choisissez sa place, ou faites-la glisser.</p>' +
+          '<div class="fr-deck" data-case="0"><h4>' + esc(q.deck) + "</h4>" + (reste ? "<ul>" + liste(0) + "</ul>" : '<p class="small ok">Toutes les cartes sont placées.</p>') + "</div>") +
+        (sel ? '<div class="fr-choix" role="group" aria-label="Placer la carte"><p>Placer <strong>« ' + esc(q.cartes[sel - 1][0]) + ' »</strong></p><div class="fr-puces">' + q.cases.map(function (c, ci) { return '<button type="button" data-vers="' + (ci + 1) + '" data-f="v' + (ci + 1) + '"' + (place(q, sel).c === ci + 1 ? ' class="on"' : "") + ">" + esc(c) + "</button>"; }).join("") + '</div><div class="fr-act">' +
+          (place(q, sel).c ? (q.hesite ? '<button type="button" class="btn small ghost" data-hes data-f="h">' + (place(q, sel).h ? "Nous sommes sûrs" : "On hésite") + "</button>" : "") + '<button type="button" class="btn small ghost" data-vers="0" data-f="v0">Retirer</button>' : "") + '<button type="button" class="btn small" data-fin data-f="fin">Fermer</button></div></div>' : "") +
+        '<div class="fr-cases">' + q.cases.map(function (c, ci) { var l = liste(ci + 1); return lect && !l ? "" : '<div class="fr-case' + (/jamais/i.test(c) ? " jamais" : "") + '" data-case="' + (ci + 1) + '"><h4>' + esc(c) + "</h4><ul>" + l + "</ul></div>"; }).join("") + "</div>";
+      if (foc) { var f = $('[data-f="' + foc + '"]', z) || $('[data-f="c' + sel + '"]', z); if (f) f.focus({ preventScroll: true }); }
+      if (z.dataset.pret || lect) return; z.dataset.pret = "1";
+      z.addEventListener("click", function (e) {
+        var b = e.target.closest("button,[data-carte]"), cs = e.target.closest("[data-case]"), s = choisie && choisie[0] === q.k ? choisie[1] : 0;
+        if (b && b.dataset.carte) { choisie = s === +b.dataset.carte ? null : [q.k, +b.dataset.carte]; frises(); }
+        else if (b && b.dataset.vers !== undefined) { var p = place(q, s), v = +b.dataset.vers; choisie = null; poser(q, s, v, v && p.h); }
+        else if (b && b.hasAttribute("data-hes")) { var p2 = place(q, s); poser(q, s, p2.c, !p2.h); }
+        else if (b && b.hasAttribute("data-fin")) { choisie = null; frises(); }
+        else if (!b && cs && s && +cs.dataset.case) { var p3 = place(q, s); choisie = null; poser(q, s, +cs.dataset.case, p3.h); }
+      });
+      z.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.carte) { e.preventDefault(); e.target.click(); } });
+      z.addEventListener("dragstart", function (e) { var b = e.target.closest && e.target.closest("[data-carte]"); if (!b) return; e.dataTransfer.setData("text/plain", b.dataset.carte); e.dataTransfer.effectAllowed = "move"; z.classList.add("glisse"); });
+      z.addEventListener("dragend", function () { z.classList.remove("glisse"); frises(); });
+      z.addEventListener("dragover", function (e) { var c = e.target.closest("[data-case]"); $$(".vise", z).forEach(function (x) { if (x !== c) x.classList.remove("vise"); }); if (c) { e.preventDefault(); c.classList.add("vise"); } });
+      z.addEventListener("drop", function (e) { var c = e.target.closest("[data-case]"), i = parseInt(e.dataTransfer.getData("text/plain"), 10); z.classList.remove("glisse"); if (!c || !(i >= 1 && i <= n)) return; e.preventDefault(); choisie = null; var p = place(q, i), v = +c.dataset.case; if (p.c !== v) poser(q, i, v, v && p.h); else frises(); });
+    });
+  }
+
   /* ---------- Inscription ---------- */
   var boite = $("[data-equipe]");
   function panneau(edition) {
@@ -121,7 +180,7 @@
     var m = $$(".eq-row", f).map(function (r) { return { prenom: $("[data-p]", r).value.trim(), nom: $("[data-n]", r).value.trim() }; }).filter(function (x) { return x.prenom || x.nom; });
     var etab = $("[data-e]", f).value.trim(), pb = !etab ? "Indiquez votre établissement." : !m.length || m.some(function (x) { return !x.prenom || !x.nom; }) ? "Indiquez le prénom et le nom de chaque membre." : "";
     err.hidden = !pb; err.textContent = pb; if (pb) return;
-    var neuf = Object.assign({}, eq || {}, { etab: etab, membres: m }), finir = function (x) { eq = x; set("eq", JSON.stringify(eq)); panneau(); envoi(); };
+    var neuf = Object.assign({}, eq || {}, { etab: etab, membres: m }), finir = function (x) { eq = x; set("eq", JSON.stringify(eq)); panneau(); envoi(); frises(); };
     if (ACTIF && neuf.code) {
       b.disabled = true;
       api("equipe.modifier", neuf).then(function (r) { finir(r.equipe); }).catch(function (x) { b.disabled = false; err.hidden = false; err.textContent = lisible(x); });
@@ -140,11 +199,7 @@
   /* ---------- Envoi au formateur ---------- */
   var rendre = $("[data-rendre]"), val = function (k) { return get("note:" + k) || ""; };
   function manquantes() {
-    return A.travaux.filter(function (q) { return !(q.m && /q\d$/.test(q.k)) && !window.CPE_PDF.reponse(q, val).length; })
-      .concat(function () { // mission au choix : au moins une réponse attendue
-        var par = {}; A.travaux.forEach(function (q) { if (q.m && /q\d$/.test(q.k)) { par[q.e] = par[q.e] || { e: q.e, q: "Aucune mission renseignée", ok: false }; if (val(q.k).trim()) par[q.e].ok = true; } });
-        return Object.keys(par).map(function (k) { return par[k]; }).filter(function (x) { return !x.ok; });
-      }()).sort(function (a, b) { return a.e - b.e; });
+    return A.travaux.filter(function (q) { return !window.CPE_PDF.reponse(q, val).length; });
   }
   function envoi() {
     var m = manquantes(), fait = vue.rendu, st = { "a-lire": "Reçu, pas encore lu", lu: "Lu par le formateur", "a-reprendre": "À reprendre", valide: "Validé" }[vue.statut];
@@ -212,9 +267,7 @@
   }
 
   $$("[data-next]", at).forEach(function (b) { b.addEventListener("click", function () { envoi(); synchro(); }); });
-  // ouvre la mission déjà commencée
-  $$("details.repondre").forEach(function (d) { if ($$("textarea", d).some(function (t) { return t.value.trim(); })) d.open = true; });
-  panneau(); envoi(); controles();
+  panneau(); envoi(); controles(); frises();
   if (eq) synchro();
   setInterval(function () { if (eq && document.visibilityState === "visible") synchro(); }, 20000);
   document.addEventListener("visibilitychange", function () { if (eq && document.visibilityState === "visible") synchro(); });

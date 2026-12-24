@@ -152,12 +152,12 @@ def mode_doc(a, k):
     if d.get("type") == "Simulation":
         return "Un jeu de cartes par groupe de joueurs, découpé à l'avance."
     if d.get("type") == "Outil":
-        return "Un exemplaire par stagiaire (ou par binôme)."
+        return "Un exemplaire par stagiaire (ou par équipe)."
     return "Un exemplaire par stagiaire."
 
 
 def groupe_label(a):
-    return next((q.get("mission_label") for q in a["phases"] if q.get("mission")), None) or "Groupe"
+    return "Volet"
 
 
 def debuts(a):
@@ -259,7 +259,7 @@ def preparer():
             "Envoyer aux stagiaires l'adresse du site et leur demander d'apporter un ordinateur ou une tablette. Les notes sont enregistrées dans le navigateur : il faut revenir avec le même appareil et le même navigateur.",
         ]),
         ("Une semaine avant", [
-            "Composer quatre groupes de trois à cinq stagiaires (pour 12 à 20 personnes). Mélanger les statuts et les établissements. Avec moins de huit stagiaires : deux groupes, chacun prend deux missions.",
+            "Composer des équipes de quatre personnes au plus, en mélangeant les statuts et les établissements. Chaque équipe traite tout le dossier : elle se partage les quatre volets ou les fait ensemble.",
             "Lancer les impressions avec le récapitulatif des pages suivantes. Classer par atelier, puis par étape.",
             "Préparer une pochette par atelier et par groupe, et une enveloppe fermée par groupe pour chaque rebondissement, marquée « À ouvrir quand le formateur le dit ».",
             "Découper les cartes : cartes « moments forts » (atelier 2), cartes secrètes (ateliers 3, 6 et 7), cartes de commission et de course contre la montre (atelier 7), cartes de trio (atelier 8), événements de la matinée (atelier 9).",
@@ -338,10 +338,10 @@ def impressions(a):
             for gi, g in enumerate(a["groupes"], 1):
                 ks = [k for k in g["docs"] if k not in inl and k not in sec]
                 rows.append([f"Jeu du {lab.lower()} {gi} · {g['nom']} : doc. {', '.join(map(str, ks))}",
-                             "Un exemplaire par membre du groupe. Gardez deux dossiers complets sur votre table pour les autres pistes.", quand])
+                             "Un exemplaire par équipe.", quand])
                 vus.update(ks)
         if p.get("mission") and a["groupes"]:
-            rows.append([f"Fiches mission ({len(a['groupes'])})", f"Une par {lab.lower()} (annexe de l'atelier).", quand])
+            rows.append([f"Fiches mission ({len(a['groupes'])})", "Un jeu de quatre par équipe (annexe de l'atelier).", quand])
         if p.get("production"):
             rows.append(["Grille des critères de réussite", "Une par groupe, plus une par observateur (annexe de l'atelier).", quand])
     for k in sorted(sec):
@@ -420,9 +420,9 @@ def plan_distribution(a):
         for k in p.get("docs", []):
             items.append((doc_label(a, k), mode_doc(a, k)))
         if p.get("dossier"):
-            items.append(("Le dossier documentaire", "Chaque groupe reçoit son jeu ; le dossier complet reste disponible sur votre table et sur le site."))
+            items.append(("Le dossier documentaire", "Chaque équipe reçoit un dossier complet et se répartit les volets comme elle veut ; il est aussi sur le site."))
         if p.get("mission"):
-            items.append(("La fiche mission", "Une par groupe."))
+            items.append(("La fiche mission", "Les quatre fiches pour chaque équipe."))
         if p.get("production"):
             items.append(("La grille des critères de réussite", "Une par groupe et par observateur."))
         if p.get("sequence"):
@@ -595,7 +595,7 @@ def annexes(a):
                   Paragraph("Atelier 1 · débat mouvant · affichette à placer à un bout de la salle", ParagraphStyle("c", parent=S["small"], alignment=1))]
     mp = next((p for p in a["phases"] if p.get("mission")), None)
     if mp and a["groupes"]:
-        f += [PageBreak(), doc_bar(f"Atelier {n} · Fiches mission · une par groupe"), Spacer(1, 8)]
+        f += [PageBreak(), doc_bar(f"Atelier {n} · Fiches de l'enquête · un jeu de quatre par équipe"), Spacer(1, 8)]
         f += [fiche_mission(a, gi, g, mp) for gi, g in enumerate(a["groupes"], 1)]
     for p in a["phases"]:
         if p.get("sequence"):

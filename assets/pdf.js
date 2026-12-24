@@ -53,7 +53,7 @@
   function entete(c, q, suite) {
     c.page(); var d = c.d;
     d.setFillColor.apply(d, ACCENT); d.rect(0, 0, 5, H, "F");
-    c.police(true, 11, ACCENT); d.text(net("ÉTAPE " + q.e + " · " + q.et.toUpperCase() + (q.m ? " · MISSION " + q.m : "") + (suite ? " (SUITE)" : "")), M, 14);
+    c.police(true, 11, ACCENT); d.text(net("ÉTAPE " + q.e + " · " + q.et.toUpperCase() + (suite ? " (SUITE)" : "")), M, 14);
     c.police(true, 17); var y = c.ecrire(c.lignes(q.q, W - 2 * M), M, 18, 17) + 1;
     if (q.d && !suite) { c.police(false, 11, GRIS); y = c.ecrire(c.lignes(q.d.join("  ·  "), W - 2 * M).slice(0, 4), M, y, 11) + 1; }
     d.setDrawColor.apply(d, LIGNE); d.setLineWidth(.4); d.line(M, y + 2, W - M, y + 2);
@@ -84,6 +84,12 @@
   }
   // Réponse d'une question, texte simple ou tableau
   function reponse(q, val) {
+    if (q.cartes) {
+      var pose = q.cases.map(function () { return []; });
+      q.cartes.forEach(function (c, i) { var x = /^(\d+)(!?)$/.exec(val(q.k + (i + 1)) || ""); if (x && pose[x[1] - 1]) pose[x[1] - 1].push(c[0] + (x[2] ? " (hésitation)" : "")); });
+      var lg = q.cases.map(function (c, i) { return pose[i].length ? c + " : " + pose[i].join(" ; ") : ""; }).filter(Boolean);
+      return lg.length ? [["", lg.join("\n")]] : [];
+    }
     if (!q.cols) { var v = (val(q.k) || "").trim(); return v ? [["", v]] : []; }
     var out = [];
     if (q.sens === "col") q.cols.forEach(function (col, ci) {
@@ -105,7 +111,7 @@
       couverture(c, a, noms(eq), [eq.etab, date(quand)]);
       a.travaux.forEach(function (q) {
         var r = reponse(q, val);
-        if (!r.length) { if (!(q.m && q.k.indexOf("q") > -1)) vides.push("Étape " + q.e + " · " + q.q); return; }
+        if (!r.length) { vides.push("Étape " + q.e + " · " + q.q); return; }
         // un tableau annuel tient mieux avec une page par colonne
         if (q.cols && q.sens === "col") r.forEach(function (b) { corps(c, Object.assign({}, q, { q: q.q + " · " + b[0] }), [["", b[1]]]); });
         else corps(c, q, r);

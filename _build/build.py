@@ -208,7 +208,7 @@ def index_page():
     <div>
       <p class="eyebrow">Parcours de formation · {esc(C.DUREE_TOTALE)}</p>
       <h1>Neuf situations-problèmes pour entrer dans le métier de CPE.</h1>
-      <p class="lead">Vous prenez votre poste au lycée Horizon, un établissement fictif du réseau AEFE. Chaque atelier part d'une vraie difficulté de début de carrière. Vous réagissez d'abord seul. Puis vous enquêtez en groupe dans un dossier où tout n'est pas fiable, vous affrontez un rebondissement et vous défendez vos choix. Le formateur conclut par un bilan et des apports théoriques.</p>
+      <p class="lead">Vous prenez votre poste au lycée Horizon, un établissement fictif du réseau AEFE. Chaque atelier part d'une vraie difficulté de début de carrière. Vous réagissez d'abord seul. Puis vous enquêtez en équipe de quatre au plus dans un dossier où tout n'est pas fiable, vous affrontez un rebondissement et vous défendez vos choix. Le formateur conclut par un bilan et des apports théoriques.</p>
       <div class="hero-actions"><a class="btn light" href="positionnement.html">Commencer par me positionner</a><a class="btn light ghost" href="atelier-1.html">Aller à l'atelier 1</a></div>
     </div>
     <aside class="hero-aside">
@@ -485,7 +485,7 @@ def formateur_index():
   </section>
   <section class="block"><h2>Fiches par atelier</h2><ol class="cards grid">{cards}</ol></section>
   <section class="block three">
-    <div><h3>Avant la session</h3><ul><li>Constituer des groupes de trois ou quatre ; prévoir des rôles tournants.</li><li>Imprimer les documents à révéler séparément pour les groupes sans écran, et découper les cartes secrètes des jeux de rôle (dans le PDF complet de chaque atelier).</li><li>Préparer le règlement intérieur et les circuits d'alerte de l'établissement d'accueil, après vérification.</li></ul></div>
+    <div><h3>Avant la session</h3><ul><li>Constituer des équipes de quatre au plus. Chaque équipe traite tout le dossier : elle se partage les volets ou les fait ensemble. Prévoir des rôles tournants.</li><li>Imprimer les documents à révéler séparément pour les groupes sans écran, et découper les cartes secrètes des jeux de rôle (dans le PDF complet de chaque atelier).</li><li>Préparer le règlement intérieur et les circuits d'alerte de l'établissement d'accueil, après vérification.</li></ul></div>
     <div><h3>Pendant</h3><ul><li>Faire produire une réponse avant de révéler la suite : c'est le ressort de chaque atelier.</li><li>Ne jamais faire jouer une victime : utiliser des cartes d'analyse.</li><li>Arrêter avec bienveillance tout récit de situation réelle identifiable.</li></ul></div>
     <div><h3>Évaluer</h3><ul><li>Positionnement initial avant l'atelier 1, final après le dernier atelier, même si le parcours s'étale sur plusieurs sessions.</li><li>La grille du dernier atelier sert d'évaluation formative de tout le parcours.</li><li>Évaluer le raisonnement et l'ordre des priorités, pas une réponse unique.</li></ul></div>
   </section>

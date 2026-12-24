@@ -106,7 +106,7 @@ def slides_dialogue(a):
     for i, sl in enumerate(base):
         out.append(sl)
         if i == 1:
-            out.append(dict(t="dialogue", titre="À vous d'abord", texte="Par groupe, 5 minutes : pour chacun de ces points, qu'avez-vous décidé, et sur quel document vous êtes-vous appuyés ? Un porte-parole par groupe répond en une minute."))
+            out.append(dict(t="dialogue", titre="À vous d'abord", texte="Par équipe, 5 minutes : pour chacun de ces points, qu'avez-vous décidé, et sur quel document vous êtes-vous appuyés ? Un porte-parole par équipe répond en une minute."))
         if i == cut1 and q:
             out.append(dict(t="q", texte=q.pop(0)))
         if i == cut2 and q:
@@ -136,7 +136,7 @@ def slides_html(a):
         elif t == "def":
             inner = f'<h3>{esc(s["titre"])}</h3><div class="slide-def"><p class="slide-term">{esc(s["terme"])}</p><p>{esc(s["definition"])}</p></div>'
         elif t == "dialogue":
-            inner = f'<p class="slide-kicker">Bilan dialogué · les groupes d\'abord</p><h3 class="slide-big">{esc(s["titre"])}</h3><p class="slide-q">{esc(s["texte"])}</p>'
+            inner = f'<p class="slide-kicker">Bilan dialogué · les équipes d\'abord</p><h3 class="slide-big">{esc(s["titre"])}</h3><p class="slide-q">{esc(s["texte"])}</p>'
         elif t == "q":
             inner = f'<p class="slide-kicker">Question à la salle</p><p class="slide-cle">{esc(s["texte"])}</p><p class="slide-src">Une minute de réflexion, puis trois réponses.</p>'
         elif t == "cle":
@@ -300,7 +300,10 @@ def travail_html(a, i):
     w = a["travail"].get(i)
     if not w:
         return ""
-    corps = grille_html(a, i, w["grille"]) if w.get("grille") else ""
+    corps = f'<div class="frise" data-cartes="a{a["n"]}:e{i}:c"></div>' if w.get("cartes") else ""
+    if w.get("rappel_cartes"):
+        corps += f'<div class="frise" data-cartes="a{a["n"]}:e{w["rappel_cartes"]}:c" data-lecture></div>'
+    corps += grille_html(a, i, w["grille"]) if w.get("grille") else ""
     for qi, q in enumerate(w.get("q", []), 1):
         t, l = q if isinstance(q, tuple) else (q, 4)
         corps += champ(a, i, f"a{a['n']}:e{i}:q{qi}", t, l)
@@ -334,34 +337,32 @@ def atelier_page(C, a, MALLETTE_BY_ATELIER):
     for i, p in enumerate(a["phases"], 1):
         parts = []
         if p.get("docs"):
-            parts.append('<div class="docs">' + "".join(doc_card(a, k, docs[k - 1]) for k in p["docs"]) + "</div>")
+            dc = ((a["travail"].get(i) or {}).get("cartes") or {}).get("doc")   # version papier des cartes : repliée, la frise est plus bas
+            parts.append('<div class="docs">' + "".join(doc_card(a, k, docs[k - 1], collapsible=(k == dc)) for k in p["docs"]) + "</div>")
         if p.get("sequence"):
             items = "".join(f'<li class="event" data-event hidden><span class="event-time">{h}</span><p>{esc(x)}</p></li>' for h, x in p["sequence"])
             parts.append(f'<div class="sequence" data-sequence><ol class="events">{items}</ol><button class="btn" type="button" data-next-event>Révéler l\'événement suivant</button><p class="small muted" data-seq-done hidden>Tous les événements sont révélés.</p></div>')
         if p.get("mission"):
             cards = []
-            lab = p.get("mission_label", "Groupe")
+            lab = "Volet"
             for gi, g in enumerate(a["groupes"], 1):
                 links = "".join(f'<a class="chip-link" href="#a{n}-doc-{k}" data-open-doc>Doc. {k}</a>' for k in g["docs"])
                 qs = "".join(f"<li>{esc(q)}</li>" for q in g["questions"])
-                mode = (a["travail"].get(i) or {}).get("missions")
                 rep = ""
-                if mode == "une":
-                    rep = f'<details class="repondre"><summary>C\'est notre mission : répondre</summary>' + "".join(
-                        champ(a, i, f"a{n}:e{i}:m{gi}q{qi}", q, 3) for qi, q in enumerate(g["questions"], 1)) + "</details>"
-                elif mode == "toutes":
-                    rep = champ(a, i, f"a{n}:e{i}:m{gi}", "Notre réponse", 5)
+                if (a["travail"].get(i) or {}).get("missions"):
+                    qui = (f'<label class="qui"><span>Qui s\'en occupe ?</span><select data-qui="a{n}:e{i}:m{gi}w"><option value="">À décider</option><option>Toute l\'équipe</option></select></label>')
+                    rep = qui + champ(a, i, f"a{n}:e{i}:m{gi}", "Notre réponse", 6)
                 cards.append(f'<article class="mission"><header><span class="mission-no">{lab} {gi}</span><h4>{esc(g["nom"])}</h4><p class="mission-angle">{esc(g["angle"])}</p></header><ol>{qs}</ol><div class="mission-docs"><span class="label">Pistes dans le dossier</span>{links}</div>{rep}</article>')
-            mt = esc(p.get("mission_titre", "Les missions des groupes experts"))
-            parts.append(f'<div class="missions"><h3 class="label">{mt}</h3><div class="mission-grid">{"".join(cards)}</div><p class="small muted">Les pistes ne suffisent pas : tout le dossier est à votre disposition.</p></div>')
+            mt = esc(p.get("mission_titre", "Les quatre volets de l'enquête"))
+            parts.append(f'<div class="missions"><h3 class="label">{mt}</h3><p class="partage"><strong>À vous de choisir.</strong> Partagez-vous les volets, ou traitez-les ensemble. Dans les deux cas, l\'équipe répond aux quatre et chacun doit pouvoir les expliquer.</p><div class="mission-grid">{"".join(cards)}</div><p class="small muted">Les pistes ne suffisent pas : tout le dossier est à votre disposition.</p></div>')
         if p.get("dossier"):
-            labf = next((q.get("mission_label") for q in a["phases"] if q.get("mission")), None) or "Groupe"
+            labf = "Volet"
             filt = '<button type="button" class="filter is-on" data-filter="">Tout le dossier</button>' + "".join(
                 f'<button type="button" class="filter" data-filter="{gi}">{labf} {gi} · {esc(g["nom"])}</button>' for gi, g in enumerate(a["groupes"], 1))
             lib = "".join(doc_card(a, k, docs[k - 1], collapsible=True) for k in lib_ids)
             parts.append(f"""<div class="dossier" data-dossier>
   <div class="dossier-head"><h3>Le dossier documentaire</h3><p class="small muted">{len(lib_ids)} documents · ouvrez ceux dont vous avez besoin</p></div>
-  <div class="dossier-tools"><div class="filters" role="group" aria-label="Filtrer par groupe">{filt}</div>
+  <div class="dossier-tools"><div class="filters" role="group" aria-label="Filtrer par volet">{filt}</div>
   <label class="search"><span class="sr">Rechercher dans le dossier</span><input type="search" data-doc-search placeholder="Rechercher un mot…"></label></div>
   <div class="dossier-list">{lib}</div>
   <p class="small muted" data-no-result hidden>Aucun document ne contient ce mot.</p>
@@ -448,7 +449,7 @@ def atelier_page(C, a, MALLETTE_BY_ATELIER):
     <header class="temps-head"><span class="temps-no">Bilan</span><h2>Mise en commun et apports</h2><span class="mod">Collectif · {C.BILAN_MIN} min</span></header>
     <section class="rendre" data-rendre aria-label="Envoyer notre travail"></section>
     <div class="bilan-launch">
-      <div><p class="label">Diaporama du formateur · protégé</p><p>Bilan dialogué : les groupes répondent d'abord, puis le formateur fait les apports, avec trois questions à la salle.</p></div>
+      <div><p class="label">Diaporama du formateur · protégé</p><p>Bilan dialogué : les équipes répondent d'abord, puis le formateur fait les apports, avec trois questions à la salle.</p></div>
       <button class="btn big" type="button" data-open-bilan>Ouvrir le bilan ▸</button>
     </div>
     <h3 class="label">Pour conclure, chacun pour soi</h3>
@@ -477,7 +478,7 @@ def formateur_page(C, a):
     rows = "".join(
         f"<tr><td><strong>{i}. {esc(p['titre'])}</strong><br><span class=\"small muted\">{esc(p.get('format', ''))}</span></td><td>{p['duree']} min</td><td>{esc(p['modalite'])}</td><td>{esc(f['deroule'][i - 1])}</td></tr>"
         for i, p in enumerate(a["phases"], 1))
-    rows += f"<tr><td><strong>Bilan</strong></td><td>{C.BILAN_MIN} min</td><td>Collectif</td><td>Bilan dialogué : 5 minutes de retour des groupes sur la diapositive « À vous d'abord », puis {C.BILAN_MIN - 5} minutes d'apports ponctuées de trois questions à la salle.</td></tr>"
+    rows += f"<tr><td><strong>Bilan</strong></td><td>{C.BILAN_MIN} min</td><td>Collectif</td><td>Bilan dialogué : 5 minutes de retour des équipes sur la diapositive « À vous d'abord », puis {C.BILAN_MIN - 5} minutes d'apports ponctuées de trois questions à la salle.</td></tr>"
     pieges = []
     for k, d in enumerate(a["docs"], 1):
         if d.get("type") == "Rebondissement":
@@ -487,7 +488,7 @@ def formateur_page(C, a):
     groupes = "".join(
         f'<tr><td>{gi} · {esc(g["nom"])}</td><td>{esc(g["angle"])}</td><td>{", ".join(str(x) for x in g["docs"])}</td></tr>'
         for gi, g in enumerate(a["groupes"], 1))
-    groupes = f'<section class="block"><h2>Missions des groupes</h2><div class="tablewrap"><table><thead><tr><th>Groupe ou série</th><th>Question</th><th>Documents pistes</th></tr></thead><tbody>{groupes}</tbody></table></div></section>' if groupes else ""
+    groupes = f'<section class="block"><h2>Les volets de l\'enquête</h2><div class="tablewrap"><table><thead><tr><th>Volet</th><th>Question</th><th>Documents pistes</th></tr></thead><tbody>{groupes}</tbody></table></div></section>' if groupes else ""
     seq = ""
     for p in a["phases"]:
         if p.get("sequence"):

@@ -321,6 +321,10 @@
       a.temps.forEach(function (t, i) { var v = get("note:a" + a.n + ":t" + (i + 1)); if (v) items.push(["Étape " + (i + 1) + " · " + t, v]); });
       (a.travaux || []).forEach(function (q) {
         var pre = "Équipe · étape " + q.e + " · " + q.q;
+        if (q.cartes) {
+          var pl = q.cases.map(function (c, ci) { var x = q.cartes.filter(function (_, i) { return parseInt(get("note:" + q.k + (i + 1)) || "0", 10) === ci + 1; }).map(function (z) { return z[0]; }); return x.length ? c + " : " + x.join(" ; ") : ""; }).filter(Boolean);
+          if (pl.length) items.push([pre, pl.join("\n")]); return;
+        }
         if (!q.cols) { var t = get("note:" + q.k); if (t) items.push([pre, t]); return; }
         q.cols.forEach(function (c, ci) { var l = q.rows.map(function (r, ri) { var x = get("note:" + q.k + ":" + (ri + 1) + ":" + (ci + 1)); return x ? r + " : " + x : ""; }).filter(Boolean); if (l.length) items.push([pre + " · " + c, l.join("\n")]); });
       });

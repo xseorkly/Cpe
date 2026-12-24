@@ -171,7 +171,7 @@ def build_guide():
         rows.append(["<b>Bilan</b>", f"{C.BILAN_MIN} min", "Collectif", " ".join(a["cloture"]), "Retour sur les pièges du dossier, puis diaporama d'apports."])
         f.append(table(rows, [26 * mm, 14 * mm, 24 * mm, 54 * mm, 52 * mm]))
         if a["groupes"]:
-            f.append(Paragraph("Missions des groupes experts", S["h3"]))
+            f.append(Paragraph("Les volets de l'enquête", S["h3"]))
             f.append(table([["Groupe", "Question", "Documents pistes"]] + [[f"{i}. {g['nom']}", g["angle"] + "<br/>" + " ".join(g["questions"]), ", ".join(map(str, g["docs"]))] for i, g in enumerate(a["groupes"], 1)], [32 * mm, 110 * mm, 28 * mm]))
         f.append(Paragraph("Le dossier documentaire", S["h3"]))
         f.append(table([["N°", "Document", "Type"]] + [[str(k), d["titre"], d.get("type", "") + (" · carte secrète" if d.get("secret") else "")] for k, d in enumerate(a["docs"], 1)], [12 * mm, 120 * mm, 38 * mm]))
